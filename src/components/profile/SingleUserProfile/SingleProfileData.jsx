@@ -37,6 +37,7 @@ import {
   VerificationList,
   VerificationLabel,
   statusStyles,
+  UserStatus,
 } from "../SingleUserProfile.styles.js";
 
 import BackBtn from "../../BackBtn.jsx";
@@ -58,6 +59,8 @@ const SingleProfileData = () => {
     queryFn: () => getSingleUserProfileApi(id),
   });
 
+  console.log(data);
+
   const { mutate: updateVerification, isPending } = useUpdateUserProfileVerification();
 
   if (isLoading) return <Spinner />;
@@ -78,8 +81,8 @@ const SingleProfileData = () => {
               <ProfileDetails>
                 <ProfileTitle>
                   <Title>{data.fullName}</Title>
-                  {data.role === "BROKER" && <StatusUserBadge status={data?.brokerProfile?.verificationStatus} />}
-                  {data.role === "OWNER" && <StatusUserBadge status={data?.ownerProfile?.verificationStatus} />}
+                  {data.role === "BROKER" && <UserStatus>Verification status: {data?.brokerProfile?.verificationStatus}</UserStatus>}
+                  {data.role === "OWNER" && <UserStatus>Verification status: {data?.ownerProfile?.verificationStatus}</UserStatus>}
                 </ProfileTitle>
 
                 <Email>
@@ -89,10 +92,12 @@ const SingleProfileData = () => {
               </ProfileDetails>
             </ProfileInfo>
 
-            <LastLogin>
-              <Label>Last login</Label>
-              <LoginValue>{formatDateTime(data.lastLogin)}</LoginValue>
-            </LastLogin>
+            {data?.lastLogin && (
+              <LastLogin>
+                <Label>Last login</Label>
+                <LoginValue>{formatDateTime(data.lastLogin)}</LoginValue>
+              </LastLogin>
+            )}
           </ProfileContent>
         </ProfileCard>
 

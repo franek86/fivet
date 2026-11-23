@@ -85,7 +85,7 @@ const Header = () => {
     <HeaderWrap>
       <HeaderLeft>
         <NotificationIcon />
-        {data.role !== "ADMIN" && <SubscriptionStatus subscription={data?.subscription} />}
+        {data.role !== "ADMIN" && <SubscriptionStatus subscription={data?.subscription[0]?.plan} />}
       </HeaderLeft>
 
       <HeaderRight ref={dropDownRef}>

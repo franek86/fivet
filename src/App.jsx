@@ -23,6 +23,7 @@ import { SharedRoutes } from "./routes/sharedRoutes.jsx";
 
 import { useRestoreSession } from "./hooks/useRestoreSession.js";
 import TestStripe from "./pages/TestStripe.jsx";
+import Checkout from "./pages/Checkout.jsx";
 
 const ALL_ROLES = ["ADMIN", "BROKER", "OWNER", "BUYER"];
 
@@ -36,7 +37,6 @@ function App() {
 
       <Routes>
         {AuthRoutes}
-        <Route path='stripe-text' element={<TestStripe />} />
 
         <Route element={<ProtectedRoute allowedRoles={ALL_ROLES} />}>
           <Route element={<MainLayout />}>
@@ -48,14 +48,14 @@ function App() {
             {SharedRoutes}
           </Route>
 
-          {/*  <Route element={<PaymentProtectedRoute />}>{PremiumRoute}</Route> */}
-
           <Route path='/billing' element={<Billing />} />
           <Route path='/payment-success' element={<PaymentSuccess />} />
           <Route path='/payment-error' element={<PaymentError />} />
         </Route>
 
         <Route path='*' element={<NotFound />} />
+        <Route path='/test-stripe' element={<TestStripe />} />
+        <Route path='/checkout' element={<Checkout />} />
       </Routes>
     </>
   );

@@ -142,6 +142,7 @@ const CustomSelect = forwardRef(({ name, control, options, label, size, directio
         $isSelected={isSelected}
         $size={size}
         $variation={variation}
+        data-testid={`${name}-select`}
       >
         {selectedOption ? selectedOption.name : "Select item"}
         {openedSelect ? <ChevronUp /> : <ChevronDown />}
@@ -155,9 +156,15 @@ const CustomSelect = forwardRef(({ name, control, options, label, size, directio
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onClick={(e) => e.stopPropagation()}
+            data-testid={`${name}-search`}
           />
           {filteredOptions?.map((option) => (
-            <SelectOption key={option.name} $selected={field.value === option[valueKey]} onClick={() => handleSelect(option)}>
+            <SelectOption
+              key={option.name}
+              $selected={field.value === option[valueKey]}
+              onClick={() => handleSelect(option)}
+              data-testid={`${name}-option-${option[valueKey]}`}
+            >
               {option.name}
             </SelectOption>
           ))}

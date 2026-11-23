@@ -22,46 +22,50 @@ const Header = styled.div`
   margin-top: 2.8rem;
 `;
 
-function PaymentTable() {
-  const DEFAULT_FILTERS = {
-    search: "",
-    status: "",
-    dateFrom: undefined,
-    dateTo: undefined,
-    page: 1,
-    limit: PAGE_SIZE,
-    sortBy: "createdAt",
-    order: "desc",
-  };
+const DEFAULT_FILTERS = {
+  search: "",
+  status: "",
+  dateFrom: undefined,
+  dateTo: undefined,
+  page: 1,
+  limit: PAGE_SIZE,
+  sortBy: "createdAt",
+  order: "desc",
+};
 
+function PaymentTable() {
+  const [page, setPage] = useState(1);
   const filters = useState(DEFAULT_FILTERS);
 
   // Fetch payments data from api
-  const { data, count, isLoading, isError, isFetching } = useGetPayments(filters);
+  const { data, isLoading, isError, isFetching } = useGetPayments(filters);
 
   // Custom hook for selection and deletion
-  const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data);
+  const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data?.payments);
 
   // Table columns configuration
   const tableColumns = [
     {
       header: (
-        <Checkbox checked={selected?.length > 0 && selected?.length === data?.length} onChange={(checked) => handleSelectAll(checked)} />
+        <Checkbox
+          checked={selected?.length > 0 && selected?.length === data?.payments?.length}
+          onChange={(checked) => handleSelectAll(checked)}
+        />
       ),
       accessor: "delete row",
       style: "hidden-table-sm",
     },
-    { header: "Client ID", accessor: "id" },
+    { header: "Email", accessor: "email" },
     { header: "Plan", accessor: "plan" },
-    { header: "Amount", accessor: "amount" },
-    { header: "Currency", accessor: "currency" },
-    { header: "Date", accessor: "date" },
+    { header: "Price", accessor: "price" },
+    { header: "Paid date", accessor: "paid-date" },
+    { header: "End date", accessor: "end-date" },
     { header: "Status", accessor: "status" },
     { header: "Actions", accessor: "actions" },
   ];
 
   if (isLoading) return <Spinner />;
-  if (data.length < 1)
+  if (data.payments.length < 1)
     return (
       <EmptyState message='No payments yet' icon={<CreditCard />}>
         <p>
@@ -90,13 +94,13 @@ function PaymentTable() {
         )}
       </Header>
       {isFetching ? (
-        <TablePlaceholder count={count} />
+        <TablePlaceholder count={6} />
       ) : (
         <>
-          <CustomTable columns={tableColumns} renderRow={renderRow} data={data} />
+          <CustomTable columns={tableColumns} renderRow={renderRow} data={data.payments} />
         </>
       )}
-      <Pagination count={count} />
+      <Pagination count={data?.meta.total} totalPages={data?.meta.totalPages} page={page} onChange={setPage} />
     </>
   );
 }

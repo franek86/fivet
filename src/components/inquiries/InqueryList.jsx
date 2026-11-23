@@ -197,7 +197,7 @@ function InqueryList() {
               </List>
             )}
           </ListScroll>
-          <Pagination count={data?.total} totalPages={data?.totalPages} page={data?.page} limit={data?.limit} onPageChange={setPage} />
+          <Pagination count={data?.total} totalPages={data?.totalPages} page={data?.page} onPageChange={setPage} />
         </ListPanel>
 
         <DetailPanel $visibleOnMobile={current}>

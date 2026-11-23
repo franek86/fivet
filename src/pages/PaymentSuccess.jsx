@@ -1,173 +1,263 @@
 import { Link, useSearchParams } from "react-router";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
+import { useQuery } from "@tanstack/react-query";
+import { fetchPaymentDetailsApi } from "../services/apiPayments.js";
 
-import Button from "../components/ui/Button.jsx";
+import { ArrowLeft, Check, Download, Mail } from "lucide-react";
+
+import Title from "../components/ui/Title.jsx";
+import Spinner from "../components/Spinner.jsx";
+import { formatStripeAmount } from "../utils/formattedPrice.js";
 
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
+  const sessionId = searchParams.get("session_id");
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["payments", sessionId],
+    queryFn: () => fetchPaymentDetailsApi(sessionId),
+    enabled: !!sessionId,
+  });
+
+  if (isLoading) return <Spinner />;
+  if (isError) return <div>Error...</div>;
 
   return (
-    <Container>
-      <BackgroundGlow />
-
+    <Page>
       <Card>
-        <SuccessBadge>
-          <Checkmark>✓</Checkmark>
-        </SuccessBadge>
+        <SuccessIcon>
+          <Check size={36} strokeWidth={3} />
+        </SuccessIcon>
 
-        <Title>Payment Successful</Title>
+        <Title tag='h1'>Payment Successful!</Title>
 
-        <Description>Your payment has been processed successfully. A confirmation email has been sent to your inbox.</Description>
+        <Description>
+          Your payment has been processed successfully. You
+          <br />
+          will receive a confirmation email shortly.
+        </Description>
 
-        <OrderInfo>
-          <InfoRow>
-            <Label>Invoice ID</Label>
-            <Value></Value>
-          </InfoRow>
+        <DetailsCard>
+          <DetailRow>
+            <DetailLabel>Plan</DetailLabel>
+            <DetailValue>{data.plan}</DetailValue>
+          </DetailRow>
+          <DetailRow>
+            <DetailLabel>Amount</DetailLabel>
+            <DetailValue>{formatStripeAmount(data.amount, data.currency, "en-EN")}</DetailValue>
+          </DetailRow>
 
-          <InfoRow>
-            <Label>Amount Paid</Label>
-            <Value></Value>
-          </InfoRow>
+          <DetailRow $border>
+            <DetailLabel>Transaction ID</DetailLabel>
 
-          <InfoRow>
-            <Label>Status</Label>
-            <Status></Status>
-          </InfoRow>
-        </OrderInfo>
+            <TransactionId>{data.invoice.number}</TransactionId>
+          </DetailRow>
+        </DetailsCard>
+
+        <ReceiptMessage>
+          <Mail size={30} strokeWidth={2} />
+
+          <span>Receipt sent to email</span>
+        </ReceiptMessage>
 
         <ButtonGroup>
-          <Link to='/dashboard'>
-            <Button>Go to Dashboard</Button>
-          </Link>
-          <Button>Download Receipt</Button>
+          <DownloadButton href={data.invoice.pdf} download>
+            <Download size={25} strokeWidth={2.2} />
+            <span>Download Receipt</span>
+          </DownloadButton>
+
+          <ReturnButton to='/'>
+            <ArrowLeft size={27} strokeWidth={2.2} />
+            <span>Login to Dashboard</span>
+          </ReturnButton>
         </ButtonGroup>
+
+        <SupportText>Need help? Contact our support team at support@techstore.com</SupportText>
       </Card>
-    </Container>
+    </Page>
   );
 };
 
 export default PaymentSuccess;
 
-/* Animations */
-
-const float = keyframes`
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-  100% { transform: translateY(0px); }
-`;
-
-/* Layout */
-
-const Container = styled.div`
+export const Page = styled.main`
   min-height: 100vh;
+  width: 100%;
   display: flex;
   justify-content: center;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
+  padding: 2rem;
+  background: var(--color-bg);
 `;
 
-const BackgroundGlow = styled.div`
-  position: absolute;
-  width: 600px;
-  height: 600px;
+export const Card = styled.section`
+  width: 100%;
+  max-width: 640px;
+  min-height: calc(100vh - 40px);
+  padding: 2.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: var(--border-radius-lg);
 `;
 
-const Card = styled.div`
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 520px;
-  padding: 40px;
-  background: var(--color-white);
-  border: var(--border-color);
-  box-shadow: var(--shadow-lg);
-  text-align: center;
-`;
-
-/* Success Icon */
-
-const SuccessBadge = styled.div`
-  width: 90px;
-  height: 90px;
-  margin: 0 auto 24px;
-
+export const SuccessIcon = styled.div`
+  width: 6rem;
+  height: 6rem;
+  margin-bottom: 2.8rem;
   display: flex;
   align-items: center;
   justify-content: center;
-
   border-radius: 50%;
-
   background: var(--color-success);
-
-  animation: ${float} 3s ease-in-out infinite;
+  color: var(--color-success-600);
 `;
 
-const Checkmark = styled.span`
-  color: var(--color-white);
-  font-size: 42px;
-  font-weight: 700;
+export const Description = styled.p`
+  margin: 26px 0 50px;
+  max-width: 640px;
+  font-size: 1.5rem;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  text-align: center;
 `;
 
-/* Typography */
-
-const Title = styled.h1`
-  margin: 0;
-  color: var(--color-text);
-  font-size: 3rem;
-  font-weight: 700;
+export const DetailsCard = styled.div`
+  width: 100%;
+  padding: 1rem 2rem;
+  background: #f5f5f7;
+  border-radius: var(--border-radius-lg);
 `;
 
-const Description = styled.p`
-  margin: 16px 0 32px;
-  color: var(--color-text);
-  line-height: 1.7;
-  font-size: 1.6rem;
-`;
-
-/* Details */
-
-const OrderInfo = styled.div`
-  padding: 20px;
-  margin-bottom: 32px;
-  border-radius: 18px;
-`;
-
-const InfoRow = styled.div`
+export const DetailRow = styled.div`
+  min-height: 72px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-
-  &:not(:last-child) {
-    margin-bottom: 16px;
-  }
-`;
-
-const Label = styled.span`
-  color: var(--color-text);
-  font-size: 1.4rem;
-`;
-
-const Value = styled.span`
-  color: var(--color-text);
-  font-weight: 600;
-`;
-
-const Status = styled.span`
-  color: var(--color-success);
-  font-weight: 700;
-`;
-
-/* Actions */
-
-const ButtonGroup = styled.div`
-  display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2rem;
+  ${({ $border }) =>
+    $border &&
+    `
+      border-top: 1px solid var(--color-border);
+      margin-top: 4px;
+      padding-top: 4px;
+    `}
+`;
 
-  @media (max-width: 520px) {
-    flex-direction: column;
+export const DetailLabel = styled.span`
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-weight: 400;
+  color: var(--color-text-muted);
+`;
+
+export const DetailValue = styled.span`
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: right;
+`;
+
+export const TransactionId = styled.span`
+  padding: 7px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--color-text);
+  background: #f8f8f9;
+  white-space: nowrap;
+`;
+
+export const ReceiptMessage = styled.div`
+  width: 100%;
+  margin-top: 3rem;
+  padding: 2rem 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-border);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 400;
+
+  svg {
+    flex-shrink: 0;
   }
+`;
+
+export const ButtonGroup = styled.div`
+  width: 100%;
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+`;
+
+export const DownloadButton = styled.a`
+  width: 100%;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border: none;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+`;
+
+export const ReturnButton = styled(Link)`
+  width: 100%;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    background: #fafafa;
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+`;
+
+export const SupportText = styled.p`
+  margin: 2rem 0 0;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-align: center;
 `;

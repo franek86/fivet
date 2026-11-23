@@ -10,9 +10,9 @@ function PaymentProtectedRoute() {
     return <Outlet />;
   }
 
-  if (!user?.verifyPayment) {
+  /* if (!user?.verifyPayment) {
     return <Navigate to='/billing' replace />;
-  }
+  } */
 
   return <Outlet />;
 }

@@ -57,7 +57,7 @@ export const ProfileInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 2rem;
-
+  width: 100%;
   @media (min-width: 640px) {
     flex-direction: row;
     align-items: flex-end;
@@ -84,12 +84,14 @@ export const Avatar = styled.div`
 
 export const ProfileDetails = styled.div`
   padding-bottom: 0.25rem;
+  width: 100%;
 `;
 
 export const ProfileTitle = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 1.75rem;
 `;
 
@@ -117,6 +119,11 @@ export const LastLogin = styled.div`
   @media (min-width: 640px) {
     text-align: right;
   }
+`;
+
+export const UserStatus = styled.div`
+  font-size: 1.4rem;
+  font-weight: 600;
 `;
 
 export const Label = styled.p`
@@ -291,6 +298,7 @@ export const VerificationList = styled.div`
 `;
 
 export const VerificationLabel = styled.div`
+  font-size: 1.2rem;
   > span {
     font-size: 1.4rem;
     font-weight: 600;

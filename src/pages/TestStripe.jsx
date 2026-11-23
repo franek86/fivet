@@ -7,7 +7,7 @@ function TestStripe() {
   return (
     <Wrapper>
       {plans.map((plan) => (
-        <Link key={plan} to={`/sign-up?plan=${plan}`}>
+        <Link key={plan} to={`/sign-up?plan=${plan}`} data-testid={`${plan}`}>
           {plan}
         </Link>
       ))}

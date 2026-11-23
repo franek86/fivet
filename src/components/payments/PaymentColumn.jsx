@@ -10,6 +10,7 @@ import { openModalByName } from "../../slices/modalSlice.js";
 
 import { customFormatDate } from "../../utils/formatDate.js";
 import styled from "styled-components";
+import { formatStripeAmount } from "../../utils/formattedPrice.js";
 
 const Status = styled.span`
   background-color: ${({ $status }) => {
@@ -39,18 +40,18 @@ const P = styled.div`
 
 function PaymentColumn({ data, selected, onCheckboxChange }) {
   const dispatch = useDispatch();
-  const { id, userId, status, amount, currency, createdAt } = data;
+  const { id, status, amount, currency, subscription, user, createdAt } = data;
 
   return (
     <tr>
       <td className='table-td'>
         <Checkbox checked={selected.includes(id)} onChange={() => onCheckboxChange(id)} />
       </td>
-      <td>{userId}</td>
-      <td>Plan</td>
-      <td>{amount}</td>
-      <td>{currency}</td>
-      <td>{customFormatDate(createdAt)}</td>
+      <td>{user?.email}</td>
+      <td>{subscription?.plan}</td>
+      <td>{formatStripeAmount(amount, currency, "en-En")}</td>
+      <td>{customFormatDate(subscription?.currentPeriodStart)}</td>
+      <td>{customFormatDate(subscription?.currentPeriodEnd)}</td>
       <td>
         <Status $status={status}>{status}</Status>
       </td>

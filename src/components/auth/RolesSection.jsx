@@ -52,17 +52,11 @@ const Card = styled.div`
   flex-direction: column;
   align-items: center;
   text-align: center;
-
   padding: 2rem 1.5rem;
-
   background-color: ${({ $selected }) => ($selected ? "var(--color-accent)" : "transparent")};
-
   color: ${({ $selected }) => ($selected ? "var(--color-white)" : "var(--color-text)")};
-
   border: 1px solid ${({ $selected }) => ($selected ? "var(--color-accent)" : "var(--color-border)")};
-
   border-radius: var(--border-radius-lg);
-
   cursor: pointer;
 
   transition:
@@ -108,7 +102,13 @@ const RolesSection = ({ value, onChange }) => {
           const selected = value === role.value;
 
           return (
-            <Card key={role.value} type='button' $selected={selected} onClick={() => onChange(role.value)}>
+            <Card
+              key={role.value}
+              type='button'
+              $selected={selected}
+              onClick={() => onChange(role.value)}
+              data-testid={`role-${role.value.toLowerCase()}`}
+            >
               <IconWrapper $selected={selected}>
                 <Icon size={32} strokeWidth={1.7} />
               </IconWrapper>

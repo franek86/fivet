@@ -8,5 +8,5 @@ export const useGetPayments = (params) => {
     keepPreviousData: true,
   });
 
-  return { data: data?.payload, count: data?.meta?.total, isLoading, isError, isFetching };
+  return { data, isLoading, isError, isFetching };
 };

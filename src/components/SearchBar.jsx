@@ -27,6 +27,7 @@ const SearchIcon = styled(Search)`
 
 const SearchInput = styled.input`
   padding: 10px 12px;
+  font-size: 1.2rem;
   border: none;
   width: 100%;
   background-color: transparent;

@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import { MAX_PAGE_BUTTONS, PAGE_SIZE } from "../constants/index.js";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 function generatePagination(currentPage, totalPage) {
@@ -43,54 +42,12 @@ function Pagination({ count, totalPages, page, onPageChange }) {
     }
   };
 
-  /* function handlePageChange(newPage) {
-    onPageChange(newPage);
-  }
-
-  const generatePageNumbers = () => {
-    const pages = [];
-    const half = Math.floor(MAX_PAGE_BUTTONS / 2);
-    let start = Math.max(1, page - half);
-    let end = Math.min(pageCount, start + MAX_PAGE_BUTTONS - 1);
-
-    if (end - start < MAX_PAGE_BUTTONS - 1) {
-      start = Math.max(1, end - MAX_PAGE_BUTTONS + 1);
-    }
-
-    if (start > 1) pages.push(1);
-    if (start > 2) pages.push("...");
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-
-    if (end < pageCount - 1) pages.push("...");
-    if (end < pageCount) pages.push(pageCount);
-
-    return pages;
-  }; */
-
-  /*  const from = (page - 1) * limit + 1;
-  const to = Math.min(page * limit, count); */
-
   if (count <= totalPages) return null;
   return (
     <SytledSection>
       <SytledButton onClick={prevPage} disabled={page === 1}>
         <ChevronLeft size={16} />
       </SytledButton>
-
-      {/*  {generatePageNumbers().map((num, index) =>
-        num === "..." ? (
-          <span key={index} className='px-3 py-1 mx-1'>
-            ...
-          </span>
-        ) : (
-          <StyledNumber key={num} onClick={() => handlePageChange(num)} $active={num === page}>
-            {num}
-          </StyledNumber>
-        ),
-      )} */}
 
       {pages.map((p, index) => {
         if (p === "...") {

@@ -15,8 +15,20 @@ export const getPayments = async (filters) => {
 
   try {
     const response = await apiClient.get("/payments", { params });
-    const { meta, payload } = response.data;
-    return { meta, payload };
+    const data = response.data;
+    return data;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || "Something went wrong";
+    throw new Error(message);
+  }
+};
+
+/* Get single payment */
+export const fetchPaymentDetailsApi = async (sessionId) => {
+  console.log(sessionId);
+  try {
+    const response = await apiClient.get(`/payments/${sessionId}`);
+    return response.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";
     throw new Error(message);

@@ -85,7 +85,7 @@ function SignUpForm() {
     mutationFn: verifyOtpApi,
     onSuccess: () => {
       toast.success("OTP verified successfully");
-      navigate(`/`);
+      navigate(`/checkout?plan=${plan}`);
     },
     onError: (error) => {
       const message = error.response?.data?.message || "OTP failed. Please try again.";
@@ -230,6 +230,7 @@ function SignUpForm() {
           {step === 1 && (
             <FormContainer>
               <input
+                data-testid='role'
                 type='hidden'
                 {...register("role", {
                   required: "Please select a role",
@@ -248,7 +249,7 @@ function SignUpForm() {
               <InputErrorMessage message={errors.role?.message} />
 
               <Row>
-                <Button type='button' onClick={nextStep}>
+                <Button type='button' onClick={nextStep} data-testid='next-button'>
                   Continue
                 </Button>
               </Row>
@@ -266,6 +267,7 @@ function SignUpForm() {
                   register={register}
                   {...register("fullName", { required: "Full name is required" })}
                   autoComplete='name'
+                  data-testid='fullName'
                 />
 
                 <InputErrorMessage message={errors.fullName?.message} />
@@ -284,6 +286,7 @@ function SignUpForm() {
                     },
                   })}
                   autoComplete='email'
+                  data-testid='email'
                 />
                 <InputErrorMessage message={errors.email?.message} />
               </Column>
@@ -301,6 +304,7 @@ function SignUpForm() {
                       minLength: { value: 8, message: "Minimun 8 characters" },
                     })}
                     autoComplete='new-password'
+                    data-testid='password'
                   />
 
                   <PasswordIcon onClick={() => setShowPassword(!showPassword)}>
@@ -321,6 +325,7 @@ function SignUpForm() {
                     validate: (value) => value === watch("password") || "Passowords does not match",
                   })}
                   autoComplete='new-password'
+                  data-testid='confirm-password'
                 />
                 <InputErrorMessage message={errors.repeatPassword?.message} />
               </Column>
@@ -329,7 +334,7 @@ function SignUpForm() {
                 <Button type='button' onClick={prevStep}>
                   Back
                 </Button>
-                <Button type='button' onClick={nextStep}>
+                <Button type='button' onClick={nextStep} data-testid='next-button'>
                   Continue
                 </Button>
               </Row>
@@ -345,6 +350,7 @@ function SignUpForm() {
                   placeholder='e.g. Company name Ltd'
                   register={register}
                   {...register("companyName", { required: "Company name required" })}
+                  data-testid='company-name'
                 />
                 <InputErrorMessage message={errors.companyName?.message} />
               </Column>
@@ -356,6 +362,7 @@ function SignUpForm() {
                   placeholder='Enter company register number'
                   register={register}
                   {...register("companyRegistrationNumber")}
+                  data-testid='company-register-number'
                 />
               </Column>
 
@@ -366,6 +373,7 @@ function SignUpForm() {
                   placeholder='Enter City'
                   register={register}
                   {...register("city", { required: "City required" })}
+                  data-testid='city'
                 />
 
                 <InputErrorMessage message={errors.city?.message} />
@@ -384,6 +392,7 @@ function SignUpForm() {
                       size='medium'
                       variation='transparent'
                       {...register("country", { required: "Country is required" })}
+                      data-testid='country'
                     />
                   )}
                 />
@@ -392,7 +401,14 @@ function SignUpForm() {
               </Column>
 
               <Column>
-                <Input directions='column' label='Address' placeholder='Enter address' register={register} {...register("address")} />
+                <Input
+                  directions='column'
+                  label='Address'
+                  placeholder='Enter address'
+                  register={register}
+                  {...register("address")}
+                  data-testid='address'
+                />
               </Column>
               <Column>
                 <Input
@@ -401,6 +417,7 @@ function SignUpForm() {
                   placeholder='Enter postal code'
                   register={register}
                   {...register("zipCode")}
+                  data-testid='zip-code'
                 />
               </Column>
 
@@ -421,7 +438,7 @@ function SignUpForm() {
               </Row>
 
               <p>Siging up I accept Fivet Terms and Conditions and I read Fivet Privacy Policy</p>
-              <Button type='submit' disabled={isPending}>
+              <Button type='submit' disabled={isPending} data-testid='signup-button'>
                 {isPending ? "Loading..." : "Sign up"}
               </Button>
             </FormContainer>
@@ -445,6 +462,7 @@ function SignUpForm() {
                 ref={(el) => {
                   if (el) inputRefs.current[index] = el;
                 }}
+                data-testid='otp-input'
               />
             ))}
           </ShowOtpWrapper>

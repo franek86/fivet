@@ -17,3 +17,15 @@ export function formatedPrice(amount, currency = "USD") {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+// Stripe treats these as two-decimal even though Intl treats them as zero-decimal
+const STRIPE_TWO_DECIMAL_EXCEPTIONS = new Set(["ISK", "UGX"]);
+
+export const formatStripeAmount = (amount, currency, locale) => {
+  const code = currency.toUpperCase();
+  const formatter = new Intl.NumberFormat(locale, { style: "currency", currency: code });
+
+  const digits = STRIPE_TWO_DECIMAL_EXCEPTIONS.has(code) ? 2 : formatter.resolvedOptions().maximumFractionDigits;
+
+  return formatter.format(amount / 10 ** digits);
+};

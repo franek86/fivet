@@ -27,15 +27,16 @@ import Checkbox from "../ui/Checkbox.jsx";
 
 import { setSearch } from "../../slices/searchSlice.js";
 import { PAGE_SIZE } from "../../constants/index.js";
+import Pagination from "../Pagination.jsx";
 
+const DEFAULT_FILTERS = {
+  page: 1,
+  limit: PAGE_SIZE,
+  sortBy: "createdAt",
+  order: "desc",
+};
 function AddressBookTable() {
-  const DEFAULT_FILTERS = {
-    page: 1,
-    limit: PAGE_SIZE,
-    sortBy: "createdAt",
-    order: "desc",
-  };
-
+  const [page, setPage] = useState(1);
   const dispatch = useDispatch();
   const searchFilter = useSelector((state) => state.search.addressBook);
 
@@ -149,6 +150,8 @@ function AddressBookTable() {
         ) : (
           <CustomTable columns={tableColumns} renderRow={renderRow} data={addresses} />
         )}
+
+        <Pagination count={data?.meta.total} totalPages={data?.meta.totalPages} page={page} onChange={setPage} />
       </Container>
     </>
   );

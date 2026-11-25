@@ -6,6 +6,7 @@ import apiClient from "./axiosConfig.js";
 export const getAdminDashboardStatistic = async () => {
   try {
     const res = await apiClient.get("/statistics/admin");
+    console.log(res.data.data);
     return res.data.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";
@@ -19,7 +20,8 @@ Get dashboard earnings
 
 export const getAdminDashboardEarnings = async () => {
   try {
-    const res = await apiClient.get("/dashboard/admin-earnings");
+    const res = await apiClient.get("/statistics/admin/revenue");
+
     return res.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";

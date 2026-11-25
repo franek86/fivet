@@ -37,6 +37,7 @@ function ShipsTable() {
 
   //fetch ships type
   const { allShipType: shipTypes } = useAllShipType();
+  
 
   //Fetch ships data using custom hook
   const { data, isLoading } = useShips({ ...filterState, search: searchVessels });

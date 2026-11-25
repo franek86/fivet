@@ -18,7 +18,6 @@ export const getShips = async (filters) => {
 
   try {
     const res = await apiClient.get("/ships", { params });
-    console.log(res.data);
     return res.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";

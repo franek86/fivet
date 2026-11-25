@@ -18,6 +18,7 @@ export const ListHeaderTitle = styled.h5`
 
 export const ListLink = styled(Link)`
   display: block;
+  font-size: 1.25rem;
   border-bottom: 1px solid var(--color-border);
   &:last-child {
     border-bottom: 0;
@@ -84,8 +85,12 @@ export const ListViews = styled.div`
 `;
 
 export const Pill = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
   width: max-content;
-  padding: 5px 9px;
+  padding: 7px 9px;
   border-radius: var(--border-radius-sm);
   font-size: 11px;
   background-color: ${({ $status }) =>

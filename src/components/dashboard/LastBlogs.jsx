@@ -39,14 +39,14 @@ function LastBlogs({ data, isLoading }) {
           <ListRow>
             <ListLeftContent>
               <ListTitle>{blog.title}</ListTitle>
-              <Pill $status={blog.status}>{blog.status}</Pill>
+              <Date> {customFormatDate(blog.createdAt)}</Date>
             </ListLeftContent>
             <ListRightContent>
-              <Date> {customFormatDate(blog.createdAt)}</Date>
               <ListViews>
                 <Eye size={14} />
                 {blog.views}
               </ListViews>
+              <Pill $status={blog.status}>{blog.status}</Pill>
             </ListRightContent>
           </ListRow>
         </ListLink>

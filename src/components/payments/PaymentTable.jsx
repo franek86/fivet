@@ -39,22 +39,12 @@ function PaymentTable() {
 
   // Fetch payments data from api
   const { data, isLoading, isError, isFetching } = useGetPayments(filters);
-
+  console.log("payent data ", data);
   // Custom hook for selection and deletion
-  const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data?.payments);
+  const { selected, handleCheckboxChange } = useSelectDeleteItem(data?.payments);
 
   // Table columns configuration
   const tableColumns = [
-    {
-      header: (
-        <Checkbox
-          checked={selected?.length > 0 && selected?.length === data?.payments?.length}
-          onChange={(checked) => handleSelectAll(checked)}
-        />
-      ),
-      accessor: "delete row",
-      style: "hidden-table-sm",
-    },
     { header: "Email", accessor: "email" },
     { header: "Plan", accessor: "plan" },
     { header: "Price", accessor: "price" },
@@ -80,19 +70,7 @@ function PaymentTable() {
 
   return (
     <>
-      <Header>
-        {selected.length > 0 && (
-          <div>
-            <Button $variation='danger' onClick={handleDeleteSelected} className='flex items-center gap-2'>
-              <Trash2 size={14} />
-              <div>
-                Delete {selected.length} item
-                {selected.length > 1 ? "s" : ""}
-              </div>
-            </Button>
-          </div>
-        )}
-      </Header>
+      <Header></Header>
       {isFetching ? (
         <TablePlaceholder count={6} />
       ) : (

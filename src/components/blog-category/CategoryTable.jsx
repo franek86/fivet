@@ -37,8 +37,6 @@ function CategoryTable() {
   // Fetch  data using custom hook
   const { data, isLoading, isError, isFetching } = useGetBlogCategories();
 
-  console.log(data);
-
   // Custom hook for selection and deletion
   const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data, useDeleteCategory().mutate);
 

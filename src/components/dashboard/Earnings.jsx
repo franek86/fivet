@@ -12,6 +12,7 @@ import styled from "styled-components";
 import TablePlaceholder from "../ui/TablePlaceholder.jsx";
 import { useAdminRevenueData } from "../../hooks/useDashboardStatistic.js";
 import Title from "../ui/Title.jsx";
+import { formatStripeAmount } from "../../utils/formattedPrice.js";
 
 const periods = [
   { label: "Weekly", value: "weekly" },
@@ -40,25 +41,17 @@ function Earnings() {
           ))}
         </Tabs>
       </div>
-      {data.totalRevenue > 0 ? (
+      {data?.revenue.totalRevenue > 0 ? (
         <div style={{ width: "100%", height: 300 }}>
           <ResponsiveContainer width='100%' height='100%'>
-            <LineChart data={data.points} margin={{ top: 5, right: 10, bottom: 5, left: 0 }}>
+            <LineChart data={data?.revenue.points} margin={{ top: 5, right: 10, bottom: 5, left: 0 }}>
               <CartesianGrid stroke='#d9e2ec' strokeDasharray='4 4' vertical={false} />
 
               <XAxis dataKey='date' tick={{ fill: "#6b7280", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
 
               <YAxis tick={{ fill: "#6b7280", fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
 
-              <Tooltip
-                formatter={(value) => [
-                  new Intl.NumberFormat("en", {
-                    style: "currency",
-                    currency: data.currency,
-                  }).format(Number(value)),
-                  "Revenue",
-                ]}
-              />
+              <Tooltip formatter={(value) => [formatStripeAmount(value, data?.revenue.currency, "en-EN"), "Revenue"]} />
 
               <Line type='monotone' dataKey='revenue' stroke='#1769aa' strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
             </LineChart>
@@ -87,8 +80,8 @@ const Tab = styled.div`
   font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
-  background-color: ${({ $active }) => ($active ? "var(--color-bg)" : "transparent")};
+  background-color: ${({ $active }) => ($active ? "var(--color-accent)" : "transparent")};
   border-radius: var(--border-radius-md);
-  color: var(--color-text-muted);
+  color: ${({ $active }) => ($active ? "var(--color-white)" : "var(--color-text-muted)")};
   cursor: pointer;
 `;

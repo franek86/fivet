@@ -42,7 +42,7 @@ function Pagination({ count, totalPages, page, onPageChange }) {
     }
   };
 
-  if (count <= totalPages) return null;
+  if (totalPages <= count) return null;
   return (
     <SytledSection>
       <SytledButton onClick={prevPage} disabled={page === 1}>

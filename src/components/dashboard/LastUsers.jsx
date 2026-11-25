@@ -28,6 +28,7 @@ import {
   ListLeftContent,
   ListTitle,
   Pill,
+  ListLink,
 } from "../ui/DashboardUI.jsx";
 
 function LastUsers({ data, isLoading }) {
@@ -50,13 +51,12 @@ function LastUsers({ data, isLoading }) {
           )}
           <ListLeftContent>
             <ListTitle>{user.fullName}</ListTitle>
-            <Link href={`mailto:${user.email}`}>{user.email}</Link>
+            <ListLink href={`mailto:${user.email}`}>{user.email}</ListLink>
           </ListLeftContent>
           <ListRightContent>
             <ListContentLabel>{customFormatDate(user.createdAt)}</ListContentLabel>
-            <ListContentLabel>
-              Role: <Pill $status={user.role}>{user.role}</Pill>
-            </ListContentLabel>
+
+            <Pill $status={user.role}>{user.role}</Pill>
           </ListRightContent>
         </ListRow>
       ))}

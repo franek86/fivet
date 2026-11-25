@@ -2,13 +2,14 @@ import apiClient from "./axiosConfig.js";
 
 export const getUserApi = async (filters) => {
   const params = {
-    search: filters.search,
+    plan: filters.plan.length > 0 ? filters.plan.join(",") : undefined,
+    search: filters.search || undefined,
     page: filters.page,
     limit: filters.limit,
   };
+
   try {
     const res = await apiClient.get("/users", { params });
-
     return res.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";

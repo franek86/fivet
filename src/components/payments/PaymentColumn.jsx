@@ -44,9 +44,6 @@ function PaymentColumn({ data, selected, onCheckboxChange }) {
 
   return (
     <tr>
-      <td className='table-td'>
-        <Checkbox checked={selected.includes(id)} onChange={() => onCheckboxChange(id)} />
-      </td>
       <td>{user?.email}</td>
       <td>{subscription?.plan}</td>
       <td>{formatStripeAmount(amount, currency, "en-En")}</td>

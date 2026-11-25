@@ -12,6 +12,7 @@ const MapChart = lazy(() => import("../../components/dashboard/MapChart.jsx"));
 
 import { useAdminDashboardData } from "../../hooks/useDashboardStatistic.js";
 import { useUser } from "../../hooks/useAuth.js";
+import RecentSubscribers from "../../components/dashboard/RecentSubscribers.jsx";
 
 function AdminDashboard() {
   const { data: statistics, isLoading: isStatisticLoading } = useAdminDashboardData();
@@ -35,6 +36,7 @@ function AdminDashboard() {
           <TopShips data={statistics?.popularShips} isLoading={isStatisticLoading} />
           <LastBlogs data={statistics?.recentBlogs} isLoading={isStatisticLoading} />
           <LastUsers data={statistics?.recentUsers} isLoading={isStatisticLoading} />
+          <RecentSubscribers data={statistics?.recentSubscribers} isLoading={isStatisticLoading} />
         </ThreeColumnGrid>
 
         <Suspense fallback={<div></div>}>

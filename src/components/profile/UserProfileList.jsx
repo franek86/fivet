@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import styled from "styled-components";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
-import { CalendarClock, Eye, Pencil, Trash2, UserRound } from "lucide-react";
+import { BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, Crown, Eye, Pencil, Trash2, UserRound } from "lucide-react";
 
 import Spinner from "../Spinner.jsx";
 import Modal from "../Modal.jsx";
@@ -11,42 +11,43 @@ import Button from "../ui/Button.jsx";
 import Dropdown from "../ui/Dropdown.jsx";
 import Pagination from "../Pagination.jsx";
 import VerificationSelect from "./VerificationSelect.jsx";
+import FilterPanel from "../filter-panel/filterPanel.jsx";
 
 import { customFormatDate } from "../../utils/formatDate.js";
 
 import { useDeleteUserProfile, useGetUserProfile, useUpdateUserProfileVerification } from "../../hooks/useProfile.js";
 import { closeModalByName, openModalByName } from "../../slices/modalSlice.js";
 import { useAdminSocket } from "../../hooks/useAdminSocket.js";
+import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
+import { useSideFilters } from "../../hooks/useSideFilters.js";
+
+const DEFAULT_FILTERS = {
+  plan: [],
+  sortBy: "createdAt",
+  order: "desc",
+};
+
+const planFilters = [
+  { label: "Standard", value: "STANDARD" },
+  { label: "Premium", value: "PREMIUM" },
+];
 
 function UserProfileList() {
-  const searchUsers = useSelector((state) => state.search.users);
   const [page, setPage] = useState(1);
+  const [openFilter, setOpenFilter] = useState(false);
+  const { filters, toggleValue, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
 
-  const { data, isLoading } = useGetUserProfile({ search: searchUsers, page });
+  //Filters
+  const sections = useMemo(() => [{ key: "plan", title: "Subscription plan", type: "group", options: planFilters }]);
+  const searchUsers = useSelector((state) => state.search.users);
+
+  const { data, isLoading } = useGetUserProfile({ ...filters, search: searchUsers, page });
 
   const { mutate: updateVerification } = useUpdateUserProfileVerification();
   const { mutate } = useDeleteUserProfile();
   const dispatch = useDispatch();
 
   useAdminSocket();
-
-  /* const getVerificationProfile = (user) => {
-    if (user.brokerProfile) {
-      return {
-        type: "BROKER",
-        status: user.brokerProfile.verificationStatus,
-      };
-    }
-
-    if (user.ownerProfile) {
-      return {
-        type: "OWNER",
-        status: user.ownerProfile.verificationStatus,
-      };
-    }
-
-    return null;
-  }; */
 
   const handleVerificationChange = (userId, verificationStatus) => {
     updateVerification({
@@ -60,105 +61,115 @@ function UserProfileList() {
   return (
     <Page>
       <Header>
-        <UserCount>{data.users?.length} users</UserCount>
+        <Pill onClick={() => setOpenFilter((o) => !o)}>Filters {openFilter ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</Pill>
+        <Pill>{data.users?.length} users</Pill>
       </Header>
 
-      <TableCard>
-        <TableHeader>
-          <HeaderCell>User</HeaderCell>
-          <HeaderCell>Email</HeaderCell>
-          <HeaderCell>Created at</HeaderCell>
-          <HeaderCell>Status</HeaderCell>
-          <HeaderCell>Verification</HeaderCell>
-          <HeaderCell />
-        </TableHeader>
+      <FilterLayout $open={openFilter}>
+        <FilterPanel
+          open={openFilter}
+          sections={sections}
+          filters={filters}
+          onToggleValue={toggleValue}
+          onSetValue={setValue}
+          onReset={reset}
+        />
 
-        <UserRows>
-          {data.users?.map((user) => {
-            // const verification = getVerificationProfile(user);
+        <TableCard>
+          <TableHeader>
+            <HeaderCell>User</HeaderCell>
+            <HeaderCell>Email</HeaderCell>
+            <HeaderCell>Created at</HeaderCell>
+            <HeaderCell>Status</HeaderCell>
+            <HeaderCell>Verification</HeaderCell>
+            <HeaderCell />
+          </TableHeader>
 
-            return (
-              <UserRow key={user.id}>
-                <UserCell>
-                  <AvatarWrapper>
-                    {user.avatar ? <Avatar src={user.avatar} alt={user.fullName} /> : <UserRound />}
+          <UserRows>
+            {data.users?.map((user) => {
+              return (
+                <UserRow key={user.id}>
+                  <UserCell>
+                    <AvatarWrapper>
+                      {user.avatar ? <Avatar src={user.avatar} alt={user.fullName} /> : <UserRound />}
 
-                    <StatusDot $online={user.online} />
-                  </AvatarWrapper>
+                      <StatusDot $online={user.online} />
+                    </AvatarWrapper>
 
-                  <UserInfo>
-                    <UserName>{user.fullName}</UserName>
-                  </UserInfo>
-                </UserCell>
+                    <UserInfo>
+                      <UserName>
+                        {user.fullName}
+                        {user?.subscription[0]?.plan === "PREMIUM" && <Crown size={18} fill='gold' />}
+                        {user?.subscription[0]?.plan === "STANDARD" && (
+                          <BadgeCheck size={20} color='var(--color-white)' fill='var(--color-success-600)' />
+                        )}
+                      </UserName>
+                    </UserInfo>
+                  </UserCell>
 
-                {/* Email */}
-                <EmailCell>
-                  <UserEmail>{user.email}</UserEmail>
-                </EmailCell>
+                  {/* Email */}
+                  <EmailCell>
+                    <UserEmail>{user.email}</UserEmail>
+                  </EmailCell>
 
-                <CreatedCell>
-                  <CalendarClock size={14} />
-                  {customFormatDate(user.createdAt)}
-                </CreatedCell>
+                  <CreatedCell>
+                    <CalendarClock size={14} />
+                    {customFormatDate(user.createdAt)}
+                  </CreatedCell>
 
-                <StatusCell>
-                  <StatusBadge $online={user.online}>
-                    <StatusIndicator $online={user.online} />
-                    {user.online ? "Online" : "Offline"}
-                  </StatusBadge>
-                </StatusCell>
+                  <StatusCell>
+                    <StatusBadge $online={user.online}>
+                      <StatusIndicator $online={user.online} />
+                      {user.online ? "Online" : "Offline"}
+                    </StatusBadge>
+                  </StatusCell>
 
-                <VerificationCell>
-                  <VerificationSelect
-                    value={user.brokerProfile?.verificationStatus ?? user.ownerProfile?.verificationStatus ?? "PENDING"}
-                    onChange={(status) => handleVerificationChange(user.id, status)}
-                    //isLoading={updateVerification.isPending && updateVerification.variables?.userId === user.id}
-                  />
-                </VerificationCell>
+                  <VerificationCell>
+                    <VerificationSelect
+                      value={user.brokerProfile?.verificationStatus ?? user.ownerProfile?.verificationStatus ?? "PENDING"}
+                      onChange={(status) => handleVerificationChange(user.id, status)}
+                      //isLoading={updateVerification.isPending && updateVerification.variables?.userId === user.id}
+                    />
+                  </VerificationCell>
 
-                <Dropdown>
-                  <Button $variation='icon'>
-                    <Link to={`${user.id}`}>
-                      <ButtonInner>
-                        <Eye size={16} />
-                        <p>View</p>
-                      </ButtonInner>
-                    </Link>
-                  </Button>
-                  <Button $variation='icon'>
-                    <Link to={`edit/${user.id}`}>
-                      <ButtonInner>
-                        <Pencil size={16} />
-                        <p>Edit</p>
-                      </ButtonInner>
-                    </Link>
-                  </Button>
-                  <Button $variation='icon' onClick={() => dispatch(openModalByName(user.id))}>
-                    <Trash2 size={16} />
-                    <p>Delete</p>
-                  </Button>
-                </Dropdown>
+                  <Dropdown>
+                    <Button $variation='icon'>
+                      <Link to={`${user.id}`}>
+                        <ButtonInner>
+                          <Eye size={16} />
+                          <p>View</p>
+                        </ButtonInner>
+                      </Link>
+                    </Button>
+                    <Button $variation='icon'>
+                      <Link to={`edit/${user.id}`}>
+                        <ButtonInner>
+                          <Pencil size={16} />
+                          <p>Edit</p>
+                        </ButtonInner>
+                      </Link>
+                    </Button>
+                    <Button $variation='icon' onClick={() => dispatch(openModalByName(user.id))}>
+                      <Trash2 size={16} />
+                      <p>Delete</p>
+                    </Button>
+                  </Dropdown>
 
-                <Modal name={user.id} onClose={() => dispatch(closeModalByName())}>
-                  <ConfirmDialog
-                    itemName={user.fullName}
-                    onConfirm={() => mutate(user.id)}
-                    onCloseModal={() => dispatch(closeModalByName())}
-                  />
-                </Modal>
-              </UserRow>
-            );
-          })}
-        </UserRows>
-      </TableCard>
+                  <Modal name={user.id} onClose={() => dispatch(closeModalByName())}>
+                    <ConfirmDialog
+                      itemName={user.fullName}
+                      onConfirm={() => mutate(user.id)}
+                      onCloseModal={() => dispatch(closeModalByName())}
+                    />
+                  </Modal>
+                </UserRow>
+              );
+            })}
+          </UserRows>
+        </TableCard>
 
-      <Pagination
-        count={data.meta?.total}
-        page={data?.meta?.page}
-        totalPages={data?.meta?.totalPages}
-        limit={data?.meta?.limit}
-        onPageChange={setPage}
-      />
+        <Pagination count={data?.meta.total} page={page} totalPages={data?.meta.totalPages} onPageChange={setPage} />
+      </FilterLayout>
     </Page>
   );
 }
@@ -180,7 +191,7 @@ const Header = styled.header`
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 2rem;
 
   @media (max-width: 640px) {
     align-items: flex-start;
@@ -188,14 +199,18 @@ const Header = styled.header`
   }
 `;
 
-const UserCount = styled.div`
+const Pill = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   padding: 7px 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-white);
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 1.3rem;
   font-weight: 600;
+  cursor: pointer;
 `;
 
 const TableCard = styled.div`
@@ -366,6 +381,9 @@ const UserInfo = styled.div`
 `;
 
 const UserName = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-bottom: 3px;
   font-size: 14px;
   font-weight: 600;

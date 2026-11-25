@@ -33,13 +33,11 @@ function StatisticBox({ data, isLoading }) {
   return (
     <StatisticBoxWrap>
       <StatisticCard icon={<Ship size={21} />} text='Total ships' data={data?.ships} description={`${data?.publishedShips} published`} />
-
       <StatisticCard icon={<Users size={21} />} text='Total users' data={data?.users} description={`${data?.activeUsers} verified`} />
-
       <StatisticCard icon={<CalendarDays size={21} />} text='Events' data={data?.adminEvents} />
-
       <StatisticCard icon={<BookOpenCheck size={21} />} text='Blogs' data={data?.blogs} description={`${data?.publishedBlogs} published`} />
       <StatisticCard icon={<Ship size={21} />} text='Pending ships' data={data?.pendingShips} description='Awaiting review' />
+      <StatisticCard icon={<Ship size={21} />} text='Subscriptions' data={data?.paymentsPaid} description='All subscription paid' />
     </StatisticBoxWrap>
   );
 }

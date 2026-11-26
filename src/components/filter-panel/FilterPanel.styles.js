@@ -39,6 +39,21 @@ export const Group = styled.div`
   gap: 1rem;
 `;
 
+export const RangeRow = styled.div`
+  display: flex;
+  gap: 0.8rem;
+`;
+
+export const Input = styled.input`
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  font-size: 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-sm);
+  box-sizing: border-box;
+  min-width: 0; /* da se dva inputa mogu skupiti u flexu */
+`;
+
 export const ResetButton = styled.button`
   width: 100%;
   padding: 0.7rem;

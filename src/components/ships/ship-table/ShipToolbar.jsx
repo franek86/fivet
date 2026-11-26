@@ -1,10 +1,10 @@
 import styled from "styled-components";
 import Sort from "../../ui/Sort.jsx";
-import { SlidersHorizontal, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { SORT_VESSEL } from "../../../constants/index.js";
 import Button from "../../ui/Button.jsx";
 
-const ShipToolbar = ({ filterState, setFilterState, selectedCount, onOpenFilters, onDeleteSelected }) => {
+const ShipToolbar = ({ filterState, setFilterState, selectedCount, openFilters, onOpenFilters, onDeleteSelected }) => {
   const handleSortChange = (value) => {
     let sortBy = "createdAt";
     let order = "desc";
@@ -41,7 +41,7 @@ const ShipToolbar = ({ filterState, setFilterState, selectedCount, onOpenFilters
         order = "desc";
     }
 
-    setFilterState((current) => ({
+    filterState((current) => ({
       ...current,
       sortBy,
       order,
@@ -66,8 +66,8 @@ const ShipToolbar = ({ filterState, setFilterState, selectedCount, onOpenFilters
     <Toolbar>
       <ToolbarLeft>
         <FilterButton onClick={onOpenFilters}>
-          <SlidersHorizontal size={18} />
           <span>Filters</span>
+          {openFilters ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
         </FilterButton>
 
         <Sort items={SORT_VESSEL} value={currentSort} onChange={handleSortChange} />

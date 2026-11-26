@@ -26,6 +26,8 @@ export const getBlogsApi = async (filters) => {
     order: filters.order,
   };
 
+  console.log(filters);
+
   try {
     const res = await apiClient.get("/posts", { params });
 

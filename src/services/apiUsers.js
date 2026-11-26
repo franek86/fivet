@@ -3,6 +3,10 @@ import apiClient from "./axiosConfig.js";
 export const getUserApi = async (filters) => {
   const params = {
     plan: filters.plan.length > 0 ? filters.plan.join(",") : undefined,
+    role: filters.role.length > 0 ? filters.role.join(",") : undefined,
+    isActive: filters.isActive ?? undefined,
+    createdFrom: filters.createdFrom || undefined,
+    createdTo: filters.createdTo || undefined,
     search: filters.search || undefined,
     page: filters.page,
     limit: filters.limit,

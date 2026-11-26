@@ -281,6 +281,14 @@ const GlobalStyles = styled.createGlobalStyle`
     z-index: 10;
   }
 
+  .custom-datepicker-popper {
+    z-index: 99999 !important;
+  }
+
+  .custom-datepicker-popper .react-datepicker {
+    z-index: 99999 !important;
+  }
+
   /* big calendar */
   .event-bar {
     font-size: 10px;

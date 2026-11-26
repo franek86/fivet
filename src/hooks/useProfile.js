@@ -3,6 +3,7 @@ import { deleteUserProfileApi, updateProfileApi } from "../services/apiProfile.j
 
 import { toast } from "react-toastify";
 import { getUserApi, updateUserProfileVerification } from "../services/apiUsers.js";
+import { useDebounce } from "./useDebounce.js";
 
 export const useUpdateProfile = (user) => {
   const queryClient = useQueryClient();
@@ -20,7 +21,14 @@ export const useUpdateProfile = (user) => {
   return { mutate, isPending };
 };
 
-export const useGetUserProfile = (params) => {
+export const useGetUserProfile = (filters) => {
+  const debouncedSearch = useDebounce(filters.search, 500);
+
+  const params = {
+    ...filters,
+    search: debouncedSearch,
+  };
+
   const { data, isLoading } = useQuery({
     queryKey: ["all-users", params],
     queryFn: () => getUserApi(params),

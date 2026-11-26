@@ -23,6 +23,8 @@ import { useSideFilters } from "../../hooks/useSideFilters.js";
 
 const DEFAULT_FILTERS = {
   plan: [],
+  role: [],
+  isActive: undefined,
   sortBy: "createdAt",
   order: "desc",
 };
@@ -32,13 +34,24 @@ const planFilters = [
   { label: "Premium", value: "PREMIUM" },
 ];
 
+const roleFilters = [
+  { label: "Broker", value: "BROKER" },
+  { label: "Owner", value: "OWNER" },
+  { label: "Buyer", value: "BUYER" },
+];
+
 function UserProfileList() {
   const [page, setPage] = useState(1);
   const [openFilter, setOpenFilter] = useState(false);
   const { filters, toggleValue, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
 
   //Filters
-  const sections = useMemo(() => [{ key: "plan", title: "Subscription plan", type: "group", options: planFilters }]);
+  const sections = useMemo(() => [
+    { key: "plan", title: "Subscription plan", type: "group", options: planFilters },
+    { key: "role", title: "User role", type: "group", options: roleFilters },
+    { key: "isActive", title: "Online users", type: "checkbox", label: "Online" },
+    { fromKey: "createdFrom", toKey: "createdTo", title: "Create from - to", type: "dateRange" },
+  ]);
   const searchUsers = useSelector((state) => state.search.users);
 
   const { data, isLoading } = useGetUserProfile({ ...filters, search: searchUsers, page });
@@ -62,7 +75,7 @@ function UserProfileList() {
     <Page>
       <Header>
         <Pill onClick={() => setOpenFilter((o) => !o)}>Filters {openFilter ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</Pill>
-        <Pill>{data.users?.length} users</Pill>
+        <Pill>{data?.users?.length} users</Pill>
       </Header>
 
       <FilterLayout $open={openFilter}>
@@ -86,7 +99,7 @@ function UserProfileList() {
           </TableHeader>
 
           <UserRows>
-            {data.users?.map((user) => {
+            {data?.users?.map((user) => {
               return (
                 <UserRow key={user.id}>
                   <UserCell>
@@ -99,9 +112,9 @@ function UserProfileList() {
                     <UserInfo>
                       <UserName>
                         {user.fullName}
-                        {user?.subscription[0]?.plan === "PREMIUM" && <Crown size={18} fill='gold' />}
+                        {user?.subscription[0]?.plan === "PREMIUM" && <Crown size={22} fill='gold' />}
                         {user?.subscription[0]?.plan === "STANDARD" && (
-                          <BadgeCheck size={20} color='var(--color-white)' fill='var(--color-success-600)' />
+                          <BadgeCheck size={24} color='var(--color-white)' fill='var(--color-success-600)' />
                         )}
                       </UserName>
                     </UserInfo>

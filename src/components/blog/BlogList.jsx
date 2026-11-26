@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import styled from "styled-components";
-import { Globe, SlidersHorizontal, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Globe, Trash2 } from "lucide-react";
 
 import BlogColumn from "./BlogColumn.jsx";
 import Checkbox from "../ui/Checkbox.jsx";
@@ -9,37 +9,58 @@ import CustomTable from "../ui/CustomTable.jsx";
 import Button from "../ui/Button.jsx";
 import TablePlaceholder from "../../components/ui/TablePlaceholder.jsx";
 import Pagination from "../Pagination.jsx";
-import BlogFilters from "./BlogFilters.jsx";
 import Sort from "../ui/Sort.jsx";
 import EmptyState from "../EmptyState.jsx";
+import FilterPanel from "../filter-panel/filterPanel.jsx";
 
 import { useSelectDeleteItem } from "../../hooks/useSelectDeleteItem.js";
 import { useDeleteBlog, useGetBlogs } from "../../hooks/useBlog.js";
 
 import { PAGE_SIZE } from "../../constants/index.js";
+import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
+import { useSideFilters } from "../../hooks/useSideFilters.js";
+import { useGetBlogCategories } from "../../hooks/useBlogCategory.js";
+
+const DEFAULT_FILTERS = {
+  search: "",
+  categories: [],
+  tags: [],
+  dateFrom: undefined,
+  dateTo: undefined,
+  status: undefined,
+  page: 1,
+  limit: PAGE_SIZE,
+  sortBy: "createdAt",
+  order: "desc",
+};
 
 const BlogList = () => {
-  const DEFAULT_FILTERS = {
-    search: "",
-    categories: [],
-    tags: [],
-    dateFrom: undefined,
-    dateTo: undefined,
-    status: undefined,
-    page: 1,
-    limit: PAGE_SIZE,
-    sortBy: "createdAt",
-    order: "desc",
-  };
+  const [openFilter, setOpenFilter] = useState(false);
+  const [page, setPage] = useState(1);
 
+  //Filters
   const searchBlogs = useSelector((state) => state.search.blogs);
-
-  // React Hooks
-  const [filterToggle, setFilterToggle] = useState(false);
-  const [filterState, setFilterState] = useState(DEFAULT_FILTERS);
+  const { filters, toggleValue, setValue, patch, reset } = useSideFilters(DEFAULT_FILTERS);
 
   /* API */
-  const { data, isLoading, isFetching } = useGetBlogs({ ...filterState, search: searchBlogs });
+  const { data, isLoading, isFetching } = useGetBlogs({ ...filters, search: searchBlogs });
+  const { data: blogCategories } = useGetBlogCategories();
+
+  const allCategories = blogCategories?.map((cat) => ({ label: cat.title, value: cat.id }));
+
+  const sections = useMemo(() => [
+    { key: "categories", title: "Categories", type: "group", options: allCategories },
+    {
+      key: "status",
+      title: "Status",
+      type: "group",
+      options: [
+        { value: "DRAFT", label: "Draft" },
+        { value: "PUBLISHED", label: "Published" },
+        { value: "ARCHIVED", label: "Archived" },
+      ],
+    },
+  ]);
 
   /* Handle delete items */
   const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(
@@ -48,97 +69,24 @@ const BlogList = () => {
   );
 
   //Sort
-  const sortItems = [
-    { value: "titleAsc", name: "Title (A-Z)" },
-    { value: "titleDesc", name: "Title (Z-A)" },
-    { value: "viewsAsc", name: "Lowest views" },
-    { value: "viewsDesc", name: "Most views" },
-    { value: "newest", name: "Newest" },
-    { value: "oldest", name: "Oldest" },
+  const BLOG_SORT = [
+    { value: "newest", label: "Newest", sortBy: "createdAt", order: "desc" },
+    { value: "oldest", label: "Oldest", sortBy: "createdAt", order: "asc" },
+    { value: "titleAsc", label: "Title (A-Z)", sortBy: "title", order: "asc" },
+    { value: "titleDesc", label: "Title (Z-A)", sortBy: "title", order: "desc" },
+    { value: "viewsDesc", label: "Most views", sortBy: "views", order: "desc" },
+    { value: "viewsAsc", label: "Lowest views", sortBy: "views", order: "asc" },
   ];
 
-  //Handle sort
+  //handle sort
+  const currentSort = BLOG_SORT.find((o) => o.sortBy === filters.sortBy && o.order === filters.order)?.value ?? "";
+  const sortOptions = BLOG_SORT.map((item) => ({ value: item.value, name: item.label }));
+
   const handleSortChange = (value) => {
-    let sortBy = "createdAt";
-    let order = "desc";
-
-    switch (value) {
-      case "titleAsc":
-        sortBy = "title";
-        order = "asc";
-        break;
-
-      case "titleDesc":
-        sortBy = "title";
-        order = "desc";
-        break;
-
-      case "viewsAsc":
-        sortBy = "view";
-        order = "asc";
-        break;
-
-      case "viewsDesc":
-        sortBy = "view";
-        order = "desc";
-        break;
-
-      case "oldest":
-        sortBy = "createdAt";
-        order = "asc";
-        break;
-
-      case "newest":
-      default:
-        sortBy = "createdAt";
-        order = "desc";
-    }
-
-    setFilterState((current) => ({
-      ...current,
-      sortBy,
-      order,
-      page: 1,
-    }));
+    const opt = BLOG_SORT.find((o) => o.value === value);
+    if (!opt) return;
+    patch({ sortBy: opt.sortBy, order: opt.order, page: 1 });
   };
-
-  //Current sort
-  const currentSort =
-    filterState.sortBy === "title" && filterState.order === "asc"
-      ? "titleAsc"
-      : filterState.sortBy === "title" && filterState.order === "desc"
-        ? "titleDesc"
-        : filterState.sortBy === "views" && filterState.order === "asc"
-          ? "viewsAsc"
-          : filterState.sortBy === "views" && filterState.order === "desc"
-            ? "viewsDesc"
-            : filterState.order === "asc"
-              ? "oldest"
-              : "newest";
-
-  // Reset filters and search term, update URL
-  const handleResetFilter = () => {
-    setFilterState(DEFAULT_FILTERS);
-  };
-
-  /* Handle toggle filter */
-  const handleFilterToggle = () => {
-    setFilterToggle((prev) => !prev);
-  };
-
-  //Current filters
-  /*   const hasFilters =
-    Boolean(filterState.search) ||
-    filterState.categories.length > 0 ||
-    filterState.tags.length > 0 ||
-    filterState.dateFrom !== undefined ||
-    filterState.status !== undefined ||
-    filterState.dateTo !== undefined;
-
-  const resetFilters = () => {
-    console.log(DEFAULT_FILTERS);
-    setFilterState(DEFAULT_FILTERS);
-  }; */
 
   // Table columns configuration
   const tableColumns = [
@@ -154,7 +102,7 @@ const BlogList = () => {
     },
     { header: "Image", accessor: "image", style: "hidden-table-sm" },
     { header: "Blog title", accessor: "blog title" },
-    { header: "Description", accessor: "blog description" },
+    { header: "Category", accessor: "blog category" },
     { header: "Status", accessor: "status" },
     { header: "Views", accessor: "views" },
     { header: "Actions", accessor: "actions" },
@@ -189,23 +137,25 @@ const BlogList = () => {
   return (
     <>
       <BlogHeader>
-        <ShipFilterWrap onClick={() => handleFilterToggle()}>
-          <SlidersHorizontal size={18} />
+        <ShipFilterWrap onClick={() => setOpenFilter((o) => !o)}>
           <div>Filters</div>
+          {openFilter ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
         </ShipFilterWrap>
 
-        <Sort items={sortItems} value={currentSort} onChange={handleSortChange} />
+        <Sort items={sortOptions} value={currentSort} onChange={handleSortChange} />
       </BlogHeader>
 
-      <Container $filterToggle={filterToggle}>
-        <BlogFilters
-          filterState={filterState}
-          setFilterState={setFilterState}
-          filterToggle={filterToggle}
-          onResetFilter={handleResetFilter}
+      <FilterLayout $open={openFilter}>
+        <FilterPanel
+          open={openFilter}
+          sections={sections}
+          filters={filters}
+          onToggleValue={toggleValue}
+          onSetValue={setValue}
+          onReset={reset}
         />
 
-        <RightBox $filterToggle={filterToggle}>
+        <RightBox>
           <FlexWrapper>
             {selected.length > 0 && (
               <div>
@@ -220,38 +170,22 @@ const BlogList = () => {
             )}
           </FlexWrapper>
           <div>
-            {isFetching ? (
-              <TablePlaceholder count={data.blogs.length} />
-            ) : (
-              <CustomTable columns={tableColumns} renderRow={renderRow} data={data?.blogs} />
-            )}
+            {isFetching ? <TablePlaceholder count={6} /> : <CustomTable columns={tableColumns} renderRow={renderRow} data={data?.blogs} />}
           </div>
           <Pagination
             count={data?.meta?.total}
-            page={data?.meta?.page}
+            page={page}
             limit={data?.meta?.limit}
             totalPages={data?.meta?.totalPages}
-            onPageChange={(page) =>
-              setFilterState((prev) => ({
-                ...prev,
-                page,
-              }))
-            }
+            onPageChange={setPage}
           />
         </RightBox>
-      </Container>
+      </FilterLayout>
     </>
   );
 };
 
 export default BlogList;
-
-const Container = styled.main`
-  position: relative;
-  display: grid;
-  grid-template-columns: ${({ $filterToggle }) => ($filterToggle ? "30rem 1fr" : "0 1fr")};
-  gap: ${({ $filterToggle }) => ($filterToggle ? "2rem" : "0")};
-`;
 
 const BlogHeader = styled.header`
   display: flex;

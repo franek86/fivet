@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import styled from "styled-components";
 import { Ship } from "lucide-react";
 
 import Pagination from "../Pagination.jsx";
@@ -8,39 +7,49 @@ import TablePlaceholder from "../ui/TablePlaceholder.jsx";
 import EmptyState from "../EmptyState.jsx";
 import ShipToolbar from "./ship-table/ShipToolbar.jsx";
 import ShipSelectedFilters from "./ship-table/ShipSelectedFilters.jsx";
-import ShipFilters from "./ShipFilters.jsx";
 import AppShip from "./AddShip.jsx";
 import ShipList from "./ship-table/ShipList.jsx";
 import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
+import FilterPanel from "../filter-panel/filterPanel.jsx";
+
+import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 
 import { useShips } from "../../hooks/ships/useShips.js";
 import { useDeleteShip } from "../../hooks/ships/useDeleteShip.js";
 import { useSelectDeleteItem } from "../../hooks/useSelectDeleteItem.js";
 import { useAllShipType } from "../../hooks/useShipType.js";
 import { useUser } from "../../hooks/useAuth.js";
+import { useSideFilters } from "../../hooks/useSideFilters.js";
 
 import { DEFAULT_FILTERS } from "../../constants/index.js";
 import { setClearSearch } from "../../slices/searchSlice.js";
 
 function ShipsTable() {
+  //fetch ships type
+  const { allShipType: shipTypes } = useAllShipType();
+
   //Gloabal state search vessels
   const dispatch = useDispatch();
+  const { filters, toggleValue, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
+
+  //Filters
   const searchVessels = useSelector((state) => state.search.vessels);
+  const sections = useMemo(
+    () => [
+      { key: "shipType", title: "Ship types", type: "group", options: shipTypes?.map((t) => ({ value: t.name, label: t.name })) ?? [] },
+      { key: "isPublished", title: "Publish status", type: "checkbox", label: "Published" },
+    ],
+    [shipTypes],
+  );
+
+  const [openFilter, setOpenFilter] = useState(false);
+  const [page, setPage] = useState(1);
 
   //Get user
   const { data: user } = useUser();
 
-  //Open filter state
-  const [openFilter, setOpenFilter] = useState(false);
-  //Filter state
-  const [filterState, setFilterState] = useState(DEFAULT_FILTERS);
-
-  //fetch ships type
-  const { allShipType: shipTypes } = useAllShipType();
-  
-
   //Fetch ships data using custom hook
-  const { data, isLoading } = useShips({ ...filterState, search: searchVessels });
+  const { data, isLoading } = useShips({ ...filters, search: searchVessels });
   const ships = data?.ships;
 
   // Custom hook for selection and deletion
@@ -49,20 +58,12 @@ function ShipsTable() {
 
   /* current filters  */
   const hasFilters =
-    Boolean(filterState.search) ||
-    filterState.shipType.length > 0 ||
-    filterState.minPrice !== undefined ||
-    filterState.maxPrice !== undefined;
+    Boolean(filters.search) || filters.shipType.length > 0 || filters.minPrice !== undefined || filters.maxPrice !== undefined;
 
   /* Reset filter to default */
   const resetFilters = () => {
-    setFilterState(DEFAULT_FILTERS);
+    reset();
     dispatch(setClearSearch("vessels"));
-  };
-
-  /* Open filter */
-  const handleOpenFilters = () => {
-    setOpenFilter(!openFilter);
   };
 
   // Loading, error, and empty states
@@ -87,39 +88,34 @@ function ShipsTable() {
 
   return (
     <>
-      <ShipSelectedFilters filters={filterState} />
+      <ShipSelectedFilters filters={filters} />
       <ShipToolbar
-        filterState={filterState}
-        setFilterState={setFilterState}
+        filterState={filters}
         selectedCount={selected.length}
-        onOpenFilters={handleOpenFilters}
+        openFiltes={openFilter}
+        onOpenFilters={() => setOpenFilter((o) => !o)}
         onDeleteSelected={handleDeleteSelected}
       />
       <Pagination
         count={data?.meta?.total}
-        page={data?.meta?.page}
+        page={page}
         totalPages={data?.meta?.totalPages}
         limit={data?.meta?.limit}
-        onPageChange={(page) =>
-          setFilterState((prev) => ({
-            ...prev,
-            page,
-          }))
-        }
+        onPageChange={setPage}
       />
-      <Container $toggleFilter={openFilter}>
-        <ShipFilters shipTypes={shipTypes} filterState={filterState} setFilterState={setFilterState} toggleFilter={openFilter} />
-
+      <FilterLayout $open={openFilter}>
+        <FilterPanel
+          open={openFilter}
+          sections={sections}
+          filters={filters}
+          onToggleValue={toggleValue}
+          onSetValue={setValue}
+          onReset={reset}
+        />
         <ShipList ships={ships} selected={selected} user={user} onSelectAll={handleSelectAll} onSelect={handleCheckboxChange} />
-      </Container>
+      </FilterLayout>
     </>
   );
 }
 
 export default ShipsTable;
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: ${({ $toggleFilter }) => ($toggleFilter ? "30rem 1fr" : "0 1fr")};
-  gap: ${({ $toggleFilter }) => ($toggleFilter ? "2rem" : "0")};
-`;

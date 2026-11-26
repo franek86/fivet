@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, parse } from "date-fns";
 
 /**
  * Formats a date into "dd.MM.yyyy" format.
@@ -23,5 +23,8 @@ export const formatDateTime = (date) => {
  * @returns {string} Formatted date string in "yyyy-MM-dd" format
  */
 export const urlFormatDate = (date) => {
+  if (!date) return "";
   return format(new Date(date), "yyyy-MM-dd");
 };
+
+export const parseUrlDate = (str) => (str ? parse(str, "yyyy-MM-dd", new Date()) : null);

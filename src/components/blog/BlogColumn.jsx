@@ -12,24 +12,8 @@ import ConfirmDialog from "../ConfirmDialog.jsx";
 import { closeModalByName, openModalByName } from "../../slices/modalSlice.js";
 import { useDeleteBlog } from "../../hooks/useBlog.js";
 
-const StyledImage = styled.img`
-  width: 80px;
-`;
-
-const ButtonInner = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-`;
-
-const P = styled.div`
-  text-align: start;
-  width: max-content;
-`;
-
 const BlogColumn = ({ data, selectedBlog, onCheckboxChange }) => {
-  const { id, bannerImage, slug, bannerImageAlt, title, shortDescription, status, views } = data;
+  const { id, bannerImage, slug, bannerImageAlt, title, category, status, views } = data;
 
   const dispatch = useDispatch();
   const { mutate, isPending } = useDeleteBlog();
@@ -43,7 +27,7 @@ const BlogColumn = ({ data, selectedBlog, onCheckboxChange }) => {
       </td>
 
       <td>{title}</td>
-      <td>{shortDescription.slice(0, 40)}</td>
+      <td>{category?.title}</td>
 
       <td>{status}</td>
       <td>{views}</td>
@@ -87,3 +71,19 @@ const BlogColumn = ({ data, selectedBlog, onCheckboxChange }) => {
 };
 
 export default BlogColumn;
+
+const StyledImage = styled.img`
+  width: 80px;
+`;
+
+const ButtonInner = styled.div`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+`;
+
+const P = styled.div`
+  text-align: start;
+  width: max-content;
+`;

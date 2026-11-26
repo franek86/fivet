@@ -1,7 +1,5 @@
-import React from "react";
-import Checkbox from "../ui/Checkbox.jsx";
-
-import { Group, Inner, Panel, ResetButton, Title } from "./FilterPanel.styles.js";
+import { Inner, Panel, ResetButton, Title } from "./FilterPanel.styles.js";
+import FilterSections from "./FilterSections.jsx";
 
 function FilterPanel({ open, sections, filters, onToggleValue, onSetValue, onReset }) {
   return (
@@ -11,28 +9,7 @@ function FilterPanel({ open, sections, filters, onToggleValue, onSetValue, onRes
           <div key={section.key}>
             <Title>{section.title}</Title>
 
-            {section.type === "checkbox" ? (
-              <Checkbox
-                id={`${section.key}-single`}
-                checked={!!filters[section.key]}
-                label={section.label}
-                position='left'
-                onChange={(value) => onSetValue(section.key, value)}
-              />
-            ) : (
-              <Group>
-                {section.options.map((opt) => (
-                  <Checkbox
-                    key={opt.value}
-                    id={`${section.key}-${opt.value}`}
-                    checked={filters[section.key]?.includes(opt.value)}
-                    label={opt.label}
-                    position='left'
-                    onChange={() => onToggleValue(section.key, opt.value)}
-                  />
-                ))}
-              </Group>
-            )}
+            <FilterSections section={section} filters={filters} onToggleValue={onToggleValue} onSetValue={onSetValue} />
           </div>
         ))}
 

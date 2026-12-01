@@ -111,8 +111,9 @@ function FilterSections({ section, filters, onToggleValue, onSetValue }) {
           from={rawMin === "" || rawMin == null ? section.min : Number(rawMin)}
           to={rawMax === "" || rawMax == null ? section.max : Number(rawMax)}
           onCommit={(a, b) => {
-            onSetValue(section.minKey, a <= section.min ? "" : String(a));
-            onSetValue(section.maxKey, b >= section.max ? "" : String(b));
+            const { min, max } = section;
+            onSetValue(section.minKey, a <= min ? undefined : String(a));
+            onSetValue(section.maxKey, b >= max ? undefined : String(b));
           }}
         />
       );

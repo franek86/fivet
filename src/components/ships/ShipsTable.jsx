@@ -66,7 +66,7 @@ function ShipsTable() {
         maxKey: "maxDwt",
         min: 0,
         max: bounds?.dwt?.max,
-        step: 0.1,
+        step: 1,
         suffix: " t",
       },
       {
@@ -75,18 +75,17 @@ function ShipsTable() {
         minKey: "minLengthOverall",
         maxKey: "maxLengthOverall",
         min: 0,
-        max: bounds?.lenght?.max,
+        max: bounds?.length?.max,
         step: 0.1,
         suffix: " m",
       },
 
       { key: "isPublished", title: "Publish status", type: "checkbox", label: "Published" },
     ],
-    [shipTypes],
+    [shipTypes, bounds],
   );
 
   const [openFilter, setOpenFilter] = useState(false);
-  const [page, setPage] = useState(1);
 
   //Get user
   const { data: user } = useUser();
@@ -99,9 +98,22 @@ function ShipsTable() {
   const { mutate: deleteShip } = useDeleteShip();
   const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(ships, deleteShip);
 
-  /* current filters  */
+  const has = (v) => v !== "" && v != null;
+
   const hasFilters =
-    Boolean(searchVessels) || filters.shipType.length > 0 || filters.minPrice !== undefined || filters.maxPrice !== undefined;
+    Boolean(searchVessels) ||
+    filters.shipType.length > 0 ||
+    filters.isPublished ||
+    [
+      filters.minPrice,
+      filters.maxPrice,
+      filters.minBeam,
+      filters.maxBeam,
+      filters.minDwt,
+      filters.maxDwt,
+      filters.minLengthOverall,
+      filters.maxLengthOverall,
+    ].some(has);
 
   /* Reset filter to default */
   const resetFilters = () => {
@@ -114,11 +126,7 @@ function ShipsTable() {
     return <TablePlaceholder count={6} />;
   }
 
-  if (!isLoading && !isFetching && ships?.length === 0) {
-    if (hasFilters) {
-      return <EmtpyFilterState title='No vessels match in your filters' onHandleReset={resetFilters} />;
-    }
-
+  if (!isLoading && !isFetching && ships?.length === 0 && !hasFilters) {
     return (
       <EmptyState message='No vessels yet' icon={<Ship />}>
         <p>
@@ -135,17 +143,17 @@ function ShipsTable() {
       <ShipToolbar
         filters={filters}
         selectedCount={selected.length}
-        openFiltes={openFilter}
+        openFilters={openFilter}
         onOpenFilters={() => setOpenFilter((o) => !o)}
         onDeleteSelected={handleDeleteSelected}
         patch={patch}
       />
       <Pagination
         count={data?.meta?.total}
-        page={page}
+        page={filters.page}
         totalPages={data?.meta?.totalPages}
         limit={data?.meta?.limit}
-        onPageChange={setPage}
+        onPageChange={(p) => setValue("page", p)}
       />
       <FilterLayout $open={openFilter}>
         <FilterPanel
@@ -156,7 +164,12 @@ function ShipsTable() {
           onSetValue={setValue}
           onReset={reset}
         />
-        <ShipList ships={ships} selected={selected} user={user} onSelectAll={handleSelectAll} onSelect={handleCheckboxChange} />
+
+        {!isLoading && !isFetching && ships?.length === 0 && hasFilters ? (
+          <EmtpyFilterState title='No vessels match in your filters' onHandleReset={resetFilters} />
+        ) : (
+          <ShipList ships={ships} selected={selected} user={user} onSelectAll={handleSelectAll} onSelect={handleCheckboxChange} />
+        )}
       </FilterLayout>
     </>
   );

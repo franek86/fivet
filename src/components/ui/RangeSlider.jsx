@@ -2,8 +2,9 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { Range, getTrackBackground } from "react-range";
 import styled from "styled-components";
+import { formatPriceInput } from "../../utils/formattedPrice.js";
 
-function RangeSlider({ min, max, step = 1, from, to, onCommit, suffix = "" }) {
+function RangeSlider({ min, max, step = 1, from, to, onCommit, locale = "en-EN", suffix = "" }) {
   const [values, setValues] = useState([from, to]);
 
   useEffect(() => {
@@ -11,6 +12,8 @@ function RangeSlider({ min, max, step = 1, from, to, onCommit, suffix = "" }) {
   }, [from, to]);
 
   if (min == null || max == null || min >= max) return null;
+
+  const fmt = (v) => `${formatPriceInput(v, locale)}${suffix}`;
 
   return (
     <Wrap>
@@ -44,8 +47,8 @@ function RangeSlider({ min, max, step = 1, from, to, onCommit, suffix = "" }) {
         }}
       />
       <Values>
-        <span>{values[0]}</span>
-        <span>{values[1]}</span>
+        <span>{fmt(values[0])}</span>
+        <span>{fmt(values[1])}</span>
       </Values>
     </Wrap>
   );

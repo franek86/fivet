@@ -1,67 +1,27 @@
 import styled from "styled-components";
-import Sort from "../../ui/Sort.jsx";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
-import { SORT_VESSEL } from "../../../constants/index.js";
+import Sort from "../../ui/Sort.jsx";
 import Button from "../../ui/Button.jsx";
 
-const ShipToolbar = ({ filterState, setFilterState, selectedCount, openFilters, onOpenFilters, onDeleteSelected }) => {
+// Sorting options
+export const sortOptions = [
+  { value: "shipNameAsc", name: "Ship name (A-Z)", sortBy: "shipName", order: "asc" },
+  { value: "shipNameDesc", name: "Ship name (Z-A)", sortBy: "shipName", order: "desc" },
+  { value: "priceAsc", name: "Price: low to high", sortBy: "price", order: "asc" },
+  { value: "priceDesc", name: "Price: hight to low", sortBy: "price", order: "desc" },
+  { value: "newest", name: "Newest", sortBy: "createdAt", order: "desc" },
+  { value: "oldest", name: "Oldest", sortBy: "createdAt", order: "asc" },
+];
+
+const ShipToolbar = ({ filters, selectedCount, openFilters, onOpenFilters, onDeleteSelected, patch }) => {
+  /* sort */
+  const currentSort = sortOptions.find((o) => o.sortBy === filters.sortBy && o.order === filters.order)?.value ?? "";
+
   const handleSortChange = (value) => {
-    let sortBy = "createdAt";
-    let order = "desc";
-
-    switch (value) {
-      case "shipNameAsc":
-        sortBy = "shipName";
-        order = "asc";
-        break;
-
-      case "shipNameDesc":
-        sortBy = "shipName";
-        order = "desc";
-        break;
-
-      case "priceAsc":
-        sortBy = "price";
-        order = "asc";
-        break;
-
-      case "priceDesc":
-        sortBy = "price";
-        order = "desc";
-        break;
-
-      case "oldest":
-        sortBy = "createdAt";
-        order = "asc";
-        break;
-
-      case "newest":
-      default:
-        sortBy = "createdAt";
-        order = "desc";
-    }
-
-    filterState((current) => ({
-      ...current,
-      sortBy,
-      order,
-      page: 1,
-    }));
+    const opt = sortOptions.find((o) => o.value === value);
+    if (!opt) return;
+    patch({ sortBy: opt.sortBy, order: opt.order, page: 1 });
   };
-
-  const currentSort =
-    filterState.sortBy === "shipName" && filterState.order === "asc"
-      ? "shipNameAsc"
-      : filterState.sortBy === "shipName" && filterState.order === "desc"
-        ? "shipNameDesc"
-        : filterState.sortBy === "price" && filterState.order === "asc"
-          ? "priceAsc"
-          : filterState.sortBy === "price" && filterState.order === "desc"
-            ? "priceDesc"
-            : filterState.order === "asc"
-              ? "oldest"
-              : "newest";
-
   return (
     <Toolbar>
       <ToolbarLeft>
@@ -70,7 +30,7 @@ const ShipToolbar = ({ filterState, setFilterState, selectedCount, openFilters, 
           {openFilters ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
         </FilterButton>
 
-        <Sort items={SORT_VESSEL} value={currentSort} onChange={handleSortChange} />
+        <Sort items={sortOptions} value={currentSort} onChange={handleSortChange} />
       </ToolbarLeft>
 
       {selectedCount > 0 && (

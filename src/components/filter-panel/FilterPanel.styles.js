@@ -44,6 +44,12 @@ export const RangeRow = styled.div`
   gap: 0.8rem;
 `;
 
+export const LabelRange = styled.div`
+  display: flex;
+  flex-direction: column;
+  font-size: 1.2rem;
+`;
+
 export const Input = styled.input`
   width: 100%;
   padding: 0.6rem 0.8rem;

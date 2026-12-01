@@ -48,7 +48,7 @@ function TopShips({ data, isLoading }) {
             )}
             <ListLeftContent>
               <ListTitle>{ship.shipName}</ListTitle>
-              <div className='price'>{formatedPrice(ship.price)}</div>
+              <div className='price'>{formatedPrice(ship.price, ship.currency)}</div>
             </ListLeftContent>
 
             <ListRightContent>

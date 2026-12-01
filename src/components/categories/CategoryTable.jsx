@@ -40,7 +40,6 @@ function CategoryTable() {
 
   // Fetch  data using custom hook
   const { data, isLoading, isError, isFetching } = useCategories(filterState);
-  console.log(data);
 
   const categories = data?.data;
 

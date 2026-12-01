@@ -14,7 +14,7 @@ import FilterPanel from "../filter-panel/filterPanel.jsx";
 
 import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 
-import { useShips } from "../../hooks/ships/useShips.js";
+import { useShipMinMaxPrice, useShips } from "../../hooks/ships/useShips.js";
 import { useDeleteShip } from "../../hooks/ships/useDeleteShip.js";
 import { useSelectDeleteItem } from "../../hooks/useSelectDeleteItem.js";
 import { useAllShipType } from "../../hooks/useShipType.js";
@@ -28,15 +28,58 @@ function ShipsTable() {
   //fetch ships type
   const { allShipType: shipTypes } = useAllShipType();
 
+  //fetch min and max ships price
+  const { data: bounds } = useShipMinMaxPrice();
+
   //Gloabal state search vessels
   const dispatch = useDispatch();
-  const { filters, toggleValue, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
+  const { filters, toggleValue, setValue, reset, patch } = useSideFilters(DEFAULT_FILTERS);
 
   //Filters
   const searchVessels = useSelector((state) => state.search.vessels);
   const sections = useMemo(
     () => [
       { key: "shipType", title: "Ship types", type: "group", options: shipTypes?.map((t) => ({ value: t.name, label: t.name })) ?? [] },
+      {
+        key: "price",
+        title: "Price range",
+        type: "numberRange",
+        minKey: "minPrice",
+        maxKey: "maxPrice",
+        min: 0,
+        max: bounds?.price?.max,
+      },
+      {
+        title: "Beam",
+        type: "range",
+        minKey: "minBeam",
+        maxKey: "maxBeam",
+        min: 0,
+        max: bounds?.beam?.max,
+        step: 0.1,
+        suffix: " m",
+      },
+      {
+        title: "Deadweight Tonnage",
+        type: "range",
+        minKey: "minDwt",
+        maxKey: "maxDwt",
+        min: 0,
+        max: bounds?.dwt?.max,
+        step: 0.1,
+        suffix: " t",
+      },
+      {
+        title: "Length Overall",
+        type: "range",
+        minKey: "minLengthOverall",
+        maxKey: "maxLengthOverall",
+        min: 0,
+        max: bounds?.lenght?.max,
+        step: 0.1,
+        suffix: " m",
+      },
+
       { key: "isPublished", title: "Publish status", type: "checkbox", label: "Published" },
     ],
     [shipTypes],
@@ -49,7 +92,7 @@ function ShipsTable() {
   const { data: user } = useUser();
 
   //Fetch ships data using custom hook
-  const { data, isLoading } = useShips({ ...filters, search: searchVessels });
+  const { data, isLoading, isFetching } = useShips({ ...filters, search: searchVessels });
   const ships = data?.ships;
 
   // Custom hook for selection and deletion
@@ -58,7 +101,7 @@ function ShipsTable() {
 
   /* current filters  */
   const hasFilters =
-    Boolean(filters.search) || filters.shipType.length > 0 || filters.minPrice !== undefined || filters.maxPrice !== undefined;
+    Boolean(searchVessels) || filters.shipType.length > 0 || filters.minPrice !== undefined || filters.maxPrice !== undefined;
 
   /* Reset filter to default */
   const resetFilters = () => {
@@ -71,8 +114,8 @@ function ShipsTable() {
     return <TablePlaceholder count={6} />;
   }
 
-  if (!isLoading && ships?.length === 0) {
-    if (!hasFilters) {
+  if (!isLoading && !isFetching && ships?.length === 0) {
+    if (hasFilters) {
       return <EmtpyFilterState title='No vessels match in your filters' onHandleReset={resetFilters} />;
     }
 
@@ -90,11 +133,12 @@ function ShipsTable() {
     <>
       <ShipSelectedFilters filters={filters} />
       <ShipToolbar
-        filterState={filters}
+        filters={filters}
         selectedCount={selected.length}
         openFiltes={openFilter}
         onOpenFilters={() => setOpenFilter((o) => !o)}
         onDeleteSelected={handleDeleteSelected}
+        patch={patch}
       />
       <Pagination
         count={data?.meta?.total}

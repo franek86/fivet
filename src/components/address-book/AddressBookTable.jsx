@@ -35,6 +35,13 @@ const DEFAULT_FILTERS = {
   sortBy: "createdAt",
   order: "desc",
 };
+
+//Sort
+const sortItems = [
+  { value: "newest", name: "Newest" },
+  { value: "oldest", name: "Oldest" },
+];
+
 function AddressBookTable() {
   const [page, setPage] = useState(1);
   const dispatch = useDispatch();
@@ -48,11 +55,6 @@ function AddressBookTable() {
   const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data?.address, mutate);
   const addresses = data?.address ?? [];
   const totalCount = data?.meta?.total ?? 0;
-  //Sort
-  const sortItems = [
-    { value: "newest", name: "Newest" },
-    { value: "oldest", name: "Oldest" },
-  ];
 
   //Handle sort
   const handleSortChange = (value) => {

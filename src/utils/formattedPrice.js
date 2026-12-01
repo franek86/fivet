@@ -9,8 +9,8 @@
  * @returns {string} Localized currency string
  */
 
-export function formatedPrice(amount, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
+export function formatedPrice(amount, currency = "USD", locale = "en-US") {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: currency,
     minimumFractionDigits: 0,
@@ -29,3 +29,19 @@ export const formatStripeAmount = (amount, currency, locale) => {
 
   return formatter.format(amount / 10 ** digits);
 };
+
+// Range price label format
+export const formatRangeLabel = (min, max, { prefix = "", suffix = "", locale = "en-US" } = {}) => {
+  const fmt = (v) => `${prefix}${Number(v).toLocaleString(locale)}${suffix}`;
+  const hasMin = min !== "" && min != null;
+  const hasMax = max !== "" && max != null;
+
+  if (hasMin && hasMax) return `${fmt(min)} - ${fmt(max)}`;
+  if (hasMin) return `From ${fmt(min)}`;
+  if (hasMax) return `Up to ${fmt(max)}`;
+  return null;
+};
+
+//Format input price on change
+export const formatPriceInput = (v, locale = "en-US") =>
+  v === "" || v == null ? "" : Number(v).toLocaleString(locale, { useGrouping: "always" });

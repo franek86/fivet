@@ -120,23 +120,18 @@ export const CURRENCY = [
   { value: "CNY", name: "Chinese Yuan" },
 ];
 
-/* Sort filters vessel */
-// Sorting options
-export const SORT_VESSEL = [
-  { value: "shipNameAsc", name: "Ship name (A-Z)" },
-  { value: "shipNameDesc", name: "Ship name (Z-A)" },
-  { value: "priceAsc", name: "Price: low to high" },
-  { value: "priceDesc", name: "Price: hight to low" },
-  { value: "newest", name: "Newest" },
-  { value: "oldest", name: "Oldest" },
-];
-
 /* Defulat filters */
 export const DEFAULT_FILTERS = {
   shipType: [],
   isPublished: undefined,
   minPrice: undefined,
   maxPrice: undefined,
+  minBeam: undefined,
+  maxBeam: undefined,
+  minDwt: undefined,
+  maxDwt: undefined,
+  minLengthOverall: undefined,
+  maxLengthOverall: undefined,
   page: 1,
   limit: PAGE_SIZE,
   sortBy: "createdAt",

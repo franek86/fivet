@@ -20,6 +20,7 @@ import { closeModalByName, openModalByName } from "../../slices/modalSlice.js";
 import { useAdminSocket } from "../../hooks/useAdminSocket.js";
 import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 import { useSideFilters } from "../../hooks/useSideFilters.js";
+import Sort from "../ui/Sort.jsx";
 
 const DEFAULT_FILTERS = {
   plan: [],
@@ -40,17 +41,25 @@ const roleFilters = [
   { label: "Buyer", value: "BUYER" },
 ];
 
+const sortOptions = [
+  { value: "newest", name: "Newest", sortBy: "createdAt", order: "desc" },
+  { value: "oldest", name: "Oldest", sortBy: "createdAt", order: "asc" },
+  { value: "nameAsc", name: "Name (A-Z)", sortBy: "fullName", order: "asc" },
+  { value: "nameDesc", name: "Name (Z-A)", sortBy: "fullName", order: "desc" },
+  { value: "lastLogin", name: "Last login", sortBy: "lastLogin", order: "desc" },
+];
+
 function UserProfileList() {
   const [page, setPage] = useState(1);
   const [openFilter, setOpenFilter] = useState(false);
-  const { filters, toggleValue, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
+  const { filters, toggleValue, setValue, reset, patch } = useSideFilters(DEFAULT_FILTERS);
 
   //Filters
   const sections = useMemo(() => [
     { key: "plan", title: "Subscription plan", type: "group", options: planFilters },
     { key: "role", title: "User role", type: "group", options: roleFilters },
     { key: "isActive", title: "Online users", type: "checkbox", label: "Online" },
-    { fromKey: "createdFrom", toKey: "createdTo", title: "Create from - to", type: "dateRange" },
+    { fromKey: "createdFrom", toKey: "createdTo", title: "Date", type: "dateRange" },
   ]);
   const searchUsers = useSelector((state) => state.search.users);
 
@@ -69,13 +78,22 @@ function UserProfileList() {
     });
   };
 
+  //Sort controller
+  const currentSort = sortOptions.find((o) => o.sortBy === filters.sortBy && o.order === filters.order)?.value ?? "";
+
+  const handleSortChange = (value) => {
+    const opt = sortOptions.find((o) => o.value === value);
+    if (!opt) return;
+    patch({ sortBy: opt.sortBy, order: opt.order, page: 1 });
+  };
+
   if (isLoading) return <Spinner />;
 
   return (
     <Page>
       <Header>
         <Pill onClick={() => setOpenFilter((o) => !o)}>Filters {openFilter ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</Pill>
-        <Pill>{data?.users?.length} users</Pill>
+        <Sort items={sortOptions} value={currentSort} onChange={handleSortChange} />
       </Header>
 
       <FilterLayout $open={openFilter}>
@@ -89,6 +107,7 @@ function UserProfileList() {
         />
 
         <TableCard>
+          <Pill>{data?.users?.length} users</Pill>
           <TableHeader>
             <HeaderCell>User</HeaderCell>
             <HeaderCell>Email</HeaderCell>

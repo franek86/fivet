@@ -1,8 +1,11 @@
-import { Group, Input, RangeRow } from "./FilterPanel.styles.js";
+import { Group, Input, LabelRange, RangeRow } from "./FilterPanel.styles.js";
 import DatePicker from "react-datepicker";
 import { parseUrlDate, urlFormatDate } from "../../utils/formatDate.js";
 
 import Checkbox from "../ui/Checkbox.jsx";
+import RangeSlider from "../ui/RangeSlider.jsx";
+
+import { formatedPrice, formatPriceInput, formatRangeLabel } from "../../utils/formattedPrice.js";
 
 function FilterSections({ section, filters, onToggleValue, onSetValue }) {
   switch (section.type) {
@@ -66,6 +69,52 @@ function FilterSections({ section, filters, onToggleValue, onSetValue }) {
             customInput={<Input aria-label='To' />}
           />
         </RangeRow>
+      );
+    }
+
+    case "numberRange":
+      const label = formatRangeLabel(filters[section.minKey], filters[section.maxKey], {
+        suffix: section.suffix,
+      });
+      return (
+        <>
+          <RangeRow>
+            <Input
+              type='text'
+              inputMode='numeric'
+              placeholder={formatedPrice(section.min ?? 0)}
+              value={formatPriceInput(filters[section.minKey])}
+              onChange={(e) => onSetValue(section.minKey, e.target.value.replace(/\D/g, ""))}
+            />
+            <Input
+              type='text'
+              inputMode='numeric'
+              placeholder={formatedPrice(section.max ?? 0)}
+              value={formatPriceInput(filters[section.maxKey])}
+              onChange={(e) => onSetValue(section.maxKey, e.target.value.replace(/\D/g, ""))}
+            />
+          </RangeRow>
+          {label && <LabelRange>{label}</LabelRange>}
+        </>
+      );
+
+    case "range": {
+      const rawMin = filters[section.minKey];
+      const rawMax = filters[section.maxKey];
+
+      return (
+        <RangeSlider
+          min={section.min}
+          max={section.max}
+          step={section.step}
+          suffix={section.suffix}
+          from={rawMin === "" || rawMin == null ? section.min : Number(rawMin)}
+          to={rawMax === "" || rawMax == null ? section.max : Number(rawMax)}
+          onCommit={(a, b) => {
+            onSetValue(section.minKey, a <= section.min ? "" : String(a));
+            onSetValue(section.maxKey, b >= section.max ? "" : String(b));
+          }}
+        />
       );
     }
 

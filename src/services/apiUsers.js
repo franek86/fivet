@@ -10,6 +10,8 @@ export const getUserApi = async (filters) => {
     search: filters.search || undefined,
     page: filters.page,
     limit: filters.limit,
+    sortBy: filters.sortBy,
+    order: filters.order,
   };
 
   try {

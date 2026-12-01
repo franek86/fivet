@@ -5,19 +5,33 @@ import apiClient from "./axiosConfig.js";
 */
 export const getShips = async (filters) => {
   const params = {
+    ...filters,
     search: filters.search || undefined,
     shipType: filters.shipType.length > 0 ? filters.shipType.join(",") : undefined,
-    minPrice: filters.minPrice,
+    /* minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     isPublished: filters.isPublished,
     sortBy: filters.sortBy,
     order: filters.order,
     page: filters.page,
-    limit: filters.limit,
+    limit: filters.limit, */
   };
 
   try {
     const res = await apiClient.get("/ships", { params });
+    return res.data;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || "Something went wrong";
+    throw new Error(message);
+  }
+};
+
+/* 
+Get min and max price
+*/
+export const shipsMinMaxPrice = async () => {
+  try {
+    const res = await apiClient.get("/ships/price-bounds");
     return res.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";

@@ -50,7 +50,6 @@ const sortOptions = [
 ];
 
 function UserProfileList() {
-  const [page, setPage] = useState(1);
   const [openFilter, setOpenFilter] = useState(false);
   const { filters, toggleValue, setValue, reset, patch } = useSideFilters(DEFAULT_FILTERS);
 
@@ -63,7 +62,7 @@ function UserProfileList() {
   ]);
   const searchUsers = useSelector((state) => state.search.users);
 
-  const { data, isLoading } = useGetUserProfile({ ...filters, search: searchUsers, page });
+  const { data, isLoading } = useGetUserProfile({ ...filters, search: searchUsers });
 
   const { mutate: updateVerification } = useUpdateUserProfileVerification();
   const { mutate } = useDeleteUserProfile();
@@ -200,7 +199,12 @@ function UserProfileList() {
           </UserRows>
         </TableCard>
 
-        <Pagination count={data?.meta.total} page={page} totalPages={data?.meta.totalPages} onPageChange={setPage} />
+        <Pagination
+          count={data?.meta.total}
+          page={filters.page}
+          totalPages={data?.meta.totalPages}
+          onPageChange={(p) => setValue("page", p)}
+        />
       </FilterLayout>
     </Page>
   );

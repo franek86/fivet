@@ -20,6 +20,7 @@ import { PAGE_SIZE } from "../../constants/index.js";
 import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 import { useSideFilters } from "../../hooks/useSideFilters.js";
 import { useGetBlogCategories } from "../../hooks/useBlogCategory.js";
+import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
 
 const DEFAULT_FILTERS = {
   search: "",
@@ -27,7 +28,7 @@ const DEFAULT_FILTERS = {
   tags: [],
   dateFrom: undefined,
   dateTo: undefined,
-  status: undefined,
+  status: [],
   page: 1,
   limit: PAGE_SIZE,
   sortBy: "createdAt",
@@ -36,7 +37,6 @@ const DEFAULT_FILTERS = {
 
 const BlogList = () => {
   const [openFilter, setOpenFilter] = useState(false);
-  const [page, setPage] = useState(1);
 
   //Filters
   const searchBlogs = useSelector((state) => state.search.blogs);
@@ -60,6 +60,7 @@ const BlogList = () => {
         { value: "ARCHIVED", label: "Archived" },
       ],
     },
+    { fromKey: "dateFrom", toKey: "dateTo", title: "Date", type: "dateRange" },
   ]);
 
   /* Handle delete items */
@@ -88,6 +89,12 @@ const BlogList = () => {
     patch({ sortBy: opt.sortBy, order: opt.order, page: 1 });
   };
 
+  //Has filters
+  const has = (v) => v !== "" && v != null;
+
+  const hasFilters =
+    Boolean(searchBlogs) || filters.categories.length > 0 || filters.status.length > 0 || [filters.dateFrom, filters.dateTo].some(has);
+
   // Table columns configuration
   const tableColumns = [
     {
@@ -112,17 +119,7 @@ const BlogList = () => {
     return <TablePlaceholder count={6} />;
   }
 
-  if (!isLoading && data?.blogs?.length === 0) {
-    /*  if (!hasFilters) {
-      return (
-        <FilterState>
-          <h2>No blogs match in your filters</h2>
-          <p>Please clear filters or adjust your search.</p>
-          <Button onClick={() => resetFilters()}>Clear filters</Button>
-        </FilterState>
-      );
-    } */
-
+  if (!isLoading && data?.blogs?.length === 0 && !hasFilters) {
     return (
       <EmptyState message='No blogs' icon={<Globe />}>
         <p>
@@ -155,31 +152,39 @@ const BlogList = () => {
           onReset={reset}
         />
 
-        <RightBox>
-          <FlexWrapper>
-            {selected.length > 0 && (
-              <div>
-                <Button $variation='danger' onClick={handleDeleteSelected}>
-                  <Trash2 size={14} />
-                  <div>
-                    Delete {selected.length} item
-                    {selected.length > 1 ? "s" : ""}
-                  </div>
-                </Button>
-              </div>
-            )}
-          </FlexWrapper>
-          <div>
-            {isFetching ? <TablePlaceholder count={6} /> : <CustomTable columns={tableColumns} renderRow={renderRow} data={data?.blogs} />}
-          </div>
-          <Pagination
-            count={data?.meta?.total}
-            page={page}
-            limit={data?.meta?.limit}
-            totalPages={data?.meta?.totalPages}
-            onPageChange={setPage}
-          />
-        </RightBox>
+        {!isLoading && !isFetching && data?.blogs?.length === 0 && hasFilters ? (
+          <EmtpyFilterState title='No blog match in your filters' onHandleReset={reset} />
+        ) : (
+          <RightBox>
+            <FlexWrapper>
+              {selected.length > 0 && (
+                <div>
+                  <Button $variation='danger' onClick={handleDeleteSelected}>
+                    <Trash2 size={14} />
+                    <div>
+                      Delete {selected.length} item
+                      {selected.length > 1 ? "s" : ""}
+                    </div>
+                  </Button>
+                </div>
+              )}
+            </FlexWrapper>
+            <div>
+              {isFetching ? (
+                <TablePlaceholder count={6} />
+              ) : (
+                <CustomTable columns={tableColumns} renderRow={renderRow} data={data?.blogs} />
+              )}
+            </div>
+            <Pagination
+              count={data?.meta?.total}
+              page={filters.page}
+              limit={data?.meta?.limit}
+              totalPages={data?.meta?.totalPages}
+              onPageChange={(p) => setValue("page", p)}
+            />
+          </RightBox>
+        )}
       </FilterLayout>
     </>
   );

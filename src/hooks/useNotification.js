@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import { deleteNotificationApi, getAllUnreadNotifications, getNotifications, updateReadNotification } from "../services/apiNotification.js";
+import { deleteNotificationApi, getNotifications, updateReadNotification } from "../services/apiNotification.js";
 
 export const useNotificationList = () => {
   const { data, isLoading, isError } = useQuery({
@@ -9,15 +9,6 @@ export const useNotificationList = () => {
   });
 
   return { data, isLoading, isError };
-};
-
-export const useAllUnreadNotification = () => {
-  const { data, isLoading } = useQuery({
-    queryKey: ["unread-notification"],
-    queryFn: getAllUnreadNotifications,
-  });
-
-  return { data, isLoading };
 };
 
 export const useNotificationCount = () => {

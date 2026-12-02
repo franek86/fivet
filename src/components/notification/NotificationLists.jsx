@@ -11,12 +11,15 @@ import { useDeleteNotification, useNotificationList, useUpdateReadNotification }
 import { BellPlus } from "lucide-react";
 
 function NotificationLists() {
-  const { data: notifications, isLoading, isError } = useNotificationList();
+  const { data, isLoading, isError } = useNotificationList();
+
+  console.log(data);
+
   const { mutate: updateRead } = useUpdateReadNotification();
   const { mutate: deleteNotification } = useDeleteNotification();
 
   if (isLoading) return <Spinner />;
-  if (notifications?.length < 1)
+  if (data?.notifications?.length < 1)
     return (
       <EmptyState message='You are all caught up! 🎉' icon={<BellPlus />}>
         <p>There are no new notifications right now.</p>
@@ -25,16 +28,16 @@ function NotificationLists() {
   if (isError) return <div>Error</div>;
 
   const handleToggleRead = (id, checked) => {
-    if (notifications.find((n) => n.id === id)) {
+    if (data?.notifications.find((n) => n.id === id)) {
       updateRead({ id, data: checked });
     }
   };
 
   return (
     <Wrapper>
-      {notifications.length === 0 && <p>We&lsquo;ll you keep updated on any feature notifications</p>}
+      {data?.notifications.length === 0 && <p>We&lsquo;ll you keep updated on any feature notifications</p>}
 
-      {notifications.map((item) => (
+      {data?.notifications.map((item) => (
         <div key={item.id}>
           <Card $props={item.isRead || item.read}>
             <div>

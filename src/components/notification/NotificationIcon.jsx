@@ -5,7 +5,7 @@ import styled from "styled-components";
 import { Bell, CheckCheck } from "lucide-react";
 
 import { customFormatDate } from "../../utils/formatDate.js";
-import { useAllUnreadNotification, useUpdateReadNotification } from "../../hooks/useNotification.js";
+import { useNotificationList, useUpdateReadNotification } from "../../hooks/useNotification.js";
 import { useClickOutSide } from "../../hooks/useClickOutside.js";
 
 import TablePlaceholder from "../ui/TablePlaceholder.jsx";
@@ -14,7 +14,7 @@ export default function NotificationIcon() {
   const dropdownRef = useRef(null);
   const [open, setOpen] = useState(false);
 
-  const { data, isLoading } = useAllUnreadNotification();
+  const { data, isLoading } = useNotificationList();
   const { mutate: markAsRead } = useUpdateReadNotification();
 
   const notifications = data?.notifications ?? [];
@@ -46,13 +46,13 @@ export default function NotificationIcon() {
             )}
           </DropdownHeader>
 
-          {notifications.length === 0 ? (
+          {notifications?.length === 0 ? (
             <EmptyState>
               <Bell size={28} /> <span>No notifications</span>
             </EmptyState>
           ) : (
             <NotificationList>
-              {notifications.map((n) => (
+              {notifications?.map((n) => (
                 <NotificationItem key={n.id} $isRead={n.isRead} onClick={() => markAsRead({ id: n.id, data: true })}>
                   {!n.isRead && <UnreadDot />}
                   <NotificationContent>

@@ -1,14 +1,32 @@
-import { FieldLabel, FieldLink, FieldValue, FieldWrapper } from "../SingleUserProfile.styles.js";
+import { Field, FieldIcon, FieldContent, FieldLabel, FieldValue, FieldLink } from "../SingleUserProfileSection.styles.js";
 
 const SectionUserField = ({ icon: Icon, label, value, href }) => {
+  const hasValue = value !== null && value !== undefined && value !== "";
+
   return (
-    <FieldWrapper>
-      <FieldLabel>{label}</FieldLabel>
-      <FieldValue>
-        {Icon ? <Icon className='size-4 shrink-0 text-accent-600' /> : null}
-        {href ? <FieldLink href={href}>{value}</FieldLink> : value}
-      </FieldValue>
-    </FieldWrapper>
+    <Field>
+      {Icon && (
+        <FieldIcon>
+          <Icon size={17} />
+        </FieldIcon>
+      )}
+
+      <FieldContent>
+        <FieldLabel>{label}</FieldLabel>
+
+        {href && hasValue ? (
+          <FieldLink
+            href={href}
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+          >
+            {value}
+          </FieldLink>
+        ) : (
+          <FieldValue>{hasValue ? value : "—"}</FieldValue>
+        )}
+      </FieldContent>
+    </Field>
   );
 };
 

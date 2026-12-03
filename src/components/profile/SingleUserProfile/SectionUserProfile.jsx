@@ -1,17 +1,27 @@
-import { SectionBody, SectionHeader, SectionSubtitle, SectionTitle, SectionWrapper } from "../SingleUserProfile.styles.js";
+import {
+  Section,
+  SectionHeader,
+  SectionHeading,
+  SectionTitle,
+  SectionSubtitle,
+  SectionAction,
+  SectionBody,
+} from "../SingleUserProfileSection.styles.js";
 
 const SectionUserProfile = ({ title, subtitle, action, children }) => {
   return (
-    <SectionWrapper>
+    <Section>
       <SectionHeader>
-        <div>
+        <SectionHeading>
           <SectionTitle>{title}</SectionTitle>
-          {subtitle ? <SectionSubtitle>{subtitle}</SectionSubtitle> : null}
-        </div>
-        {action}
+          {subtitle && <SectionSubtitle>{subtitle}</SectionSubtitle>}
+        </SectionHeading>
+
+        {action && <SectionAction>{action}</SectionAction>}
       </SectionHeader>
+
       <SectionBody>{children}</SectionBody>
-    </SectionWrapper>
+    </Section>
   );
 };
 

@@ -1,23 +1,17 @@
-import moment from "moment";
+import { formatDistanceToNow } from "date-fns";
 
-/**
- * Converts a duration in minutes into a human-readable string.
- * Rules:
- * - Less than 60 minutes: show in minutes (e.g., "45min")
- * - Less than 24 hours: show in hours (e.g., "5h")
- * - 24 hours or more: show in days (e.g., "2d")
- *
- * @param {number} minutes - Duration in minutes
- * @returns {string} Formatted duration string
- */
-export const formatMinutes = (minutes) => {
-  const duration = moment.duration(minutes, "minutes");
-
-  if (minutes < 60) {
-    return `${minutes}min`;
-  } else if (minutes < 1440) {
-    return `${Math.floor(duration.asHours())}h`;
-  } else {
-    return `${Math.floor(duration.asDays())} d`;
-  }
-};
+/* 
+  Format time from
+  e.g. less than a minute ago
+        2 minutes ago
+        15 minutes ago
+        about 1 hour ago
+        3 hours ago
+        1 day ago
+        5 days ago
+*/
+export function formatRelativeTime(date) {
+  return formatDistanceToNow(new Date(date), {
+    addSuffix: true,
+  });
+}

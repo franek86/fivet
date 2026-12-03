@@ -1,11 +1,12 @@
-import { Badge, statusStyles } from "../SingleUserProfile.styles.js";
+import { Badge, badgeVariants } from "../SingleUserProfileSection.styles.js";
 
-const StatusUserBadge = ({ status = "PENDING" }) => {
-  const { Icon, label } = statusStyles[status];
+const StatusUserBadge = ({ status }) => {
+  const variant = badgeVariants[status] || badgeVariants.DEFAULT;
+
   return (
-    <Badge $status={status}>
-      <Icon size={16} />
-      {label}
+    <Badge $variant={variant}>
+      <span />
+      {status || "UNKNOWN"}
     </Badge>
   );
 };

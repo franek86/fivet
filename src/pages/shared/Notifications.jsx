@@ -1,5 +1,5 @@
 import Title from "../../components/ui/Title.jsx";
-import NotificationLists from "../../components/notification/NotificationLists.jsx";
+import NotificationsPage from "../../components/notification/Notifications.jsx";
 
 function Notifications() {
   return (
@@ -7,7 +7,8 @@ function Notifications() {
       <div className='search-container'>
         <Title tag='h1'>Notifications</Title>
       </div>
-      <NotificationLists />
+
+      <NotificationsPage />
     </>
   );
 }

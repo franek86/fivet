@@ -10,7 +10,7 @@ const UserStatisticCard = ({ vessels, liveCount, pendingCount }) => {
         </StatIcon>
 
         <div>
-          <StatValue>{vessels.length}</StatValue>
+          <StatValue>{vessels?.length}</StatValue>
           <StatLabel>Total Vessels</StatLabel>
         </div>
       </StatCard>

@@ -1,431 +1,432 @@
-import { BadgeCheck, Clock, ShieldAlert, ShieldX } from "lucide-react";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
-export const statusStyles = {
-  VERIFIED: {
-    label: "VERIFIED",
-    Icon: BadgeCheck,
-  },
-  PENDING: {
-    label: "PENDING",
-    Icon: Clock,
-  },
-  SUSPENDED: {
-    label: "SUSPENDED",
-    Icon: ShieldAlert,
-  },
-  REJECTED: {
-    label: "REJECTED",
-    Icon: ShieldX,
-  },
-};
-
-export const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+const cardStyle = css`
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
 `;
 
+/* MAIN CONTAINER */
+
+export const Container = styled.div`
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+
+  @media (max-width: 768px) {
+    padding: 20px 16px 32px;
+  }
+`;
+
+/* PROFILE HEADER */
+
 export const ProfileCard = styled.section`
+  ${cardStyle};
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-lg);
+  margin-bottom: 24px;
 `;
 
 export const ProfileBanner = styled.div`
-  height: 11rem;
-  background: var(--color-accent);
-  padding: 2rem;
+  min-height: 64px;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  background: var(--color-grey-200);
+  border-bottom: 1px solid var(--color-border);
 `;
 
 export const ProfileContent = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding: 0 1.5rem 1.5rem;
-  background-color: var(--color-white);
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
 
-  @media (min-width: 640px) {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 18px;
   }
 `;
 
 export const ProfileInfo = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  width: 100%;
-  @media (min-width: 640px) {
-    flex-direction: row;
-    align-items: flex-end;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+
+  @media (max-width: 480px) {
+    gap: 12px;
   }
 `;
 
 export const Avatar = styled.div`
-  width: 9rem;
-  height: 9rem;
-  margin-top: -4rem;
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--color-grey-200);
+  border: 1px solid var(--color-border);
+  color: var(--color-accent);
 
-  border: 4px solid var(--color-white);
-  border-radius: var(--border-radius-lg);
-
-  background: var(--color-accent-600);
-
+  font-size: 24px;
   font-weight: 700;
-  color: var(--color-text);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 480px) {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    font-size: 20px;
+  }
 `;
 
 export const ProfileDetails = styled.div`
-  padding-bottom: 0.25rem;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
 `;
 
 export const ProfileTitle = styled.div`
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.75rem;
+  flex-wrap: wrap;
+  gap: 10px;
 `;
 
 export const Title = styled.h1`
   margin: 0;
-  line-height: 3rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
   color: var(--color-text);
-`;
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.6px;
 
-export const Email = styled.p`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.55rem 0 0;
-  color: var(--color-text-muted);
-`;
-
-export const LastLogin = styled.div`
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: var(--color-grey-200);
-
-  @media (min-width: 640px) {
-    text-align: right;
+  @media (max-width: 480px) {
+    font-size: 21px;
   }
 `;
 
-export const UserStatus = styled.div`
-  font-size: 1.4rem;
+export const UserStatus = styled.span`
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+
+  background: var(--dashboard-broker-bg);
+  color: var(--dashboard-broker-accent);
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+`;
+
+export const Email = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+`;
+
+export const LastLogin = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  padding: 12px 16px;
+
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  @media (max-width: 640px) {
+    width: 100%;
+  }
+`;
+
+export const Label = styled.span`
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+`;
+
+export const LoginValue = styled.span`
+  color: var(--color-text);
+  font-size: 13px;
   font-weight: 600;
 `;
 
-export const Label = styled.p`
-  margin: 0;
-  font-size: 1.2rem;
-  line-height: 1.8rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-  color: var(--color-text-muted);
-`;
-
-export const LoginValue = styled.p`
-  margin: 0;
-
-  font-weight: 500;
-`;
+/* MAIN GRID */
 
 export const MainGrid = styled.div`
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: 22px;
 
-  @media (min-width: 1024px) {
-    grid-template-columns: 1.6fr 1fr;
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
   }
 `;
 
 export const Column = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 22px;
+  min-width: 0;
 `;
+
+/* COMPANY INFORMATION */
 
 export const CompanyGrid = styled.div`
   display: grid;
-  gap: 3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
 
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 `;
 
 export const CompanyLogo = styled.div`
-  width: 4.5rem;
-  height: 4.5rem;
-  padding: 0%.8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-accent-600);
-  border: 1px solid var(--color-white);
-  border-radius: 0.75rem;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+
+  background: var(--color-grey-200);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  color: var(--color-accent);
+  font-size: 14px;
   font-weight: 700;
-  color: var(--color-white);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
 `;
 
 export const Description = styled.div`
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 20px;
+  margin-top: 22px;
   border-top: 1px solid var(--color-border);
 `;
 
 export const DescriptionText = styled.p`
-  margin: 0.8rem 0 0;
-  line-height: 1.625;
-  color: var(--text-color);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 `;
+
+/* ROLE PROFILE */
 
 export const RoleContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 20px;
 `;
 
 export const StatusRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 12px;
 `;
 
 export const ExperienceCard = styled.div`
-  padding: 1.5rem;
-  border-radius: var(--border-radius-lg);
-  background-color: var(--color-grey-200);
-`;
-
-export const ExperienceLabel = styled.span`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  line-height: 1rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-  font-size: 1.25rem;
-  color: var(--color-text-muted);
-`;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
 
-export const ExperienceValue = styled.p`
-  margin: 1.25rem 0 0;
-  line-height: 2rem;
-  font-weight: 700;
-  font-size: 3rem;
-`;
-
-export const DocumentsList = styled.ul`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  margin: 0.5rem 0 0;
-  padding: 0;
-
-  list-style: none;
-`;
-
-export const DocumentItem = styled.li`
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  padding: 0.5rem 0.75rem;
-
+  background: var(--color-bg);
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: 11px;
 `;
 
-export const DocumentIcon = styled.div`
-  flex-shrink: 0;
+export const ExperienceLabel = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 9px;
 
-  color: var(--color-accent-600);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
 
   svg {
-    width: 1rem;
-    height: 1rem;
+    color: var(--color-accent);
   }
 `;
 
-export const DocumentInfo = styled.span`
-  min-width: 0;
+export const ExperienceValue = styled.span`
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+`;
+
+/* DOCUMENTS */
+
+export const DocumentsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+export const DocumentItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+
+  &:hover {
+    background: var(--color-grey-200);
+    border-color: var(--color-accent);
+  }
+`;
+
+export const DocumentIcon = styled.div`
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: grid;
+  place-items: center;
+
+  background: var(--color-grey-200);
+  color: var(--color-accent);
+  border-radius: 9px;
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+`;
+
+export const DocumentInfo = styled.div`
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 `;
 
 export const DocumentName = styled.span`
-  display: block;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
   overflow: hidden;
-  font-weight: 500;
-
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
 
 export const DocumentMeta = styled.span`
-  display: block;
+  color: var(--color-text-muted);
+  font-size: 11px;
 `;
 
-export const DownloadIcon = styled.div`
-  flex-shrink: 0;
+export const DownloadIcon = styled.button`
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  display: grid;
+  place-items: center;
+
+  background: var(--color-white);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: var(--color-grey-200);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
 
   svg {
-    width: 1rem;
-    height: 1rem;
+    width: 17px;
+    height: 17px;
   }
 `;
+
+/* VERIFICATION */
 
 export const VerificationList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 8px;
 `;
 
-export const VerificationLabel = styled.div`
-  font-size: 1.2rem;
-  > span {
-    font-size: 1.4rem;
-    font-weight: 600;
-  }
-`;
-
-export const SectionWrapper = styled.section`
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-lg);
-  background: var(--color-white);
-`;
-
-export const SectionHeader = styled.header`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 2rem 1.5rem;
-  border-bottom: 1px solid var(--border-color);
-`;
-
-export const SectionTitle = styled.h2`
-  margin: 0;
-  line-height: 1.5rem;
-  font-weight: 600;
+export const VerificationLabel = styled.span`
   color: var(--color-text);
-`;
-
-export const SectionSubtitle = styled.p`
-  font-size: 1.2rem;
-  line-height: 1.25rem;
-  margin-top: 1rem;
-`;
-
-export const SectionBody = styled.div`
-  padding: 1.25rem 1.5rem;
-`;
-
-export const FieldWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const FieldLabel = styled.span`
-  font-size: 1.15rem;
-  line-height: 1rem;
+  font-size: 13px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-  color: var(--color-text-muted);
 `;
 
-export const FieldValue = styled.span`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  line-height: 1.25rem;
-  font-weight: 500;
-  color: var(--color-text);
-
-  svg {
-    width: 1.8rem;
-    height: 1.8rem;
-    flex-shrink: 0;
-    color: var(--color-accent-600);
-  }
-`;
-
-export const FieldLink = styled.a`
-  color: inherit;
-  text-decoration: none;
-
-  &:hover {
-    color: var(--accent-600);
-    text-decoration: underline;
-  }
-`;
-
-export const Badge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.575rem;
-  border-radius: 9999px;
-  font-weight: 500;
-  font-size: 1.15rem;
-  padding: 0.35rem 0.85rem;
-
-  background-color: ${({ $status }) => {
-    switch ($status) {
-      case "VERIFIED":
-        return "var(--color-success-600)";
-
-      case "REJECTED":
-        return "var(--color-danger-600)";
-
-      case "SUSPENDED":
-        return "var(--color-warning-600)";
-
-      case "PENDING":
-      default:
-        return "var(--color-accent)";
-    }
-  }};
-
-  color: ${({ $status }) => {
-    switch ($status) {
-      case "VERIFIED":
-        return "var(--color-success)";
-
-      case "REJECTED":
-        return "var(--color-danger)";
-
-      case "SUSPENDED":
-        return "var(--color-warning)";
-
-      case "PENDING":
-      default:
-        return "var(--color-white)";
-    }
-  }};
-
-  transition: all 0.3s ease-in-out;
-
-  &:hover {
-    transform: scale(1.08);
-    cursor: pointer;
-  }
-`;
+export const statusStyles = {
+  PENDING: {
+    label: "Pending review",
+    color: "var(--color-warning-600)",
+    background: "var(--color-warning)",
+  },
+  VERIFIED: {
+    label: "Verified",
+    color: "var(--color-success-600)",
+    background: "var(--color-success)",
+  },
+  SUSPENDED: {
+    label: "Suspended",
+    color: "var(--color-danger-600)",
+    background: "var(--color-danger)",
+  },
+  REJECTED: {
+    label: "Rejected",
+    color: "var(--color-danger-600)",
+    background: "var(--color-danger)",
+  },
+};

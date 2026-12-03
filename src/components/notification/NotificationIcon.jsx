@@ -5,10 +5,11 @@ import styled from "styled-components";
 import { Bell, CheckCheck } from "lucide-react";
 
 import { customFormatDate } from "../../utils/formatDate.js";
-import { useNotificationList, useUpdateReadNotification } from "../../hooks/useNotification.js";
+import { useMarkAllNotificationsAsRead, useNotificationList, useUpdateReadNotification } from "../../hooks/useNotification.js";
 import { useClickOutSide } from "../../hooks/useClickOutside.js";
 
 import TablePlaceholder from "../ui/TablePlaceholder.jsx";
+import { formatRelativeTime } from "../../utils/formatTime.js";
 
 export default function NotificationIcon() {
   const dropdownRef = useRef(null);
@@ -16,6 +17,7 @@ export default function NotificationIcon() {
 
   const { data, isLoading } = useNotificationList();
   const { mutate: markAsRead } = useUpdateReadNotification();
+  const { mutate: markAllAsRead, isPending } = useMarkAllNotificationsAsRead();
 
   const notifications = data?.notifications ?? [];
   const count = data?.unreadCount ?? 0;
@@ -40,8 +42,8 @@ export default function NotificationIcon() {
             </HeaderTitle>
 
             {count > 0 && (
-              <MarkAllButton type='button'>
-                <CheckCheck size={14} /> Mark all as read
+              <MarkAllButton type='button' disabled={isPending} onClick={() => markAllAsRead()}>
+                <CheckCheck size={14} /> {isPending ? "Updating..." : "Mark all as read"}
               </MarkAllButton>
             )}
           </DropdownHeader>
@@ -57,12 +59,12 @@ export default function NotificationIcon() {
                   {!n.isRead && <UnreadDot />}
                   <NotificationContent>
                     <NotificationTop>
-                      <NotificationTitle>Hello</NotificationTitle>
+                      <NotificationTitle>{n.message}</NotificationTitle>
 
                       <NotificationDate>{customFormatDate(n.createdAt)}</NotificationDate>
                     </NotificationTop>
 
-                    <NotificationMessage>{n.message}</NotificationMessage>
+                    <NotificationDate>{formatRelativeTime(n.createdAt)}</NotificationDate>
                   </NotificationContent>
                 </NotificationItem>
               ))}
@@ -235,6 +237,7 @@ const NotificationMessage = styled.p`
   -webkit-box-orient: vertical;
   overflow: hidden;
 `;
+
 const SeeMoreButton = styled(Link)`
   display: flex;
   align-items: center;

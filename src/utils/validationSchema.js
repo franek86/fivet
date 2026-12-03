@@ -1,5 +1,6 @@
 import { z } from "zod";
 import moment from "moment";
+import { isDate, isValid } from "date-fns";
 
 /**
  * Enums
@@ -14,11 +15,26 @@ const blogStatusEnum = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);
  * Accepts: Date instance, Moment.js object, ISO date string
  * Returns: Date object if valid, undefined if value is empty or unsupported
  */
-const datePreprocess = (arg) => {
+/* const datePreprocess = (arg) => {
   if (!arg) return undefined;
   if (arg instanceof Date) return arg;
   if (moment.isMoment(arg)) return arg.toDate();
   if (typeof arg === "string") return new Date(arg);
+  return undefined;
+}; */
+
+const datePreprocess = (arg) => {
+  if (!arg) return undefined;
+
+  if (isDate(arg)) {
+    return isValid(arg) ? arg : undefined;
+  }
+
+  if (typeof arg === "string") {
+    const date = new Date(arg);
+    return isValid(date) ? date : undefined;
+  }
+
   return undefined;
 };
 

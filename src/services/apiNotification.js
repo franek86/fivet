@@ -20,10 +20,30 @@ export const updateReadNotification = async ({ id, data }) => {
   }
 };
 
+export const markAllNotificationsAsRead = async () => {
+  try {
+    const response = await apiClient.patch("/notification/read-all");
+    return response;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || "Something went wrong";
+    throw new Error(message);
+  }
+};
+
 export const deleteNotificationApi = async (id) => {
   try {
     const response = await apiClient.delete(`/notification/${id}`);
     return response;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || "Something went wrong";
+    throw new Error(message);
+  }
+};
+
+export const deleteAllNotificationsApi = async () => {
+  try {
+    const { data } = await apiClient.delete("/notification");
+    return data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";
     throw new Error(message);

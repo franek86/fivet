@@ -15,7 +15,7 @@ export const OwnerRoutes = (
     <Route path='/owner/dashboard' element={<OwnerDashboard />} />
     <Route path='/owner/profile' element={<CompanyOwnerProfile />} />
     <Route path='/owner/chat' element={<OwnerChat />} />
-    <Route path='/owner/inqueries' element={<Inqueries />} />
+    <Route path='/owner/inquiries' element={<Inqueries />} />
     <Route path='/owner/vessels' element={<OwnerVessels />} />
     <Route path='/owner/vessels/:id' element={<OwnerSingleVessels />} />
     <Route path='/owner/vessels/edit/:id' element={<OwnerEditShip />} />

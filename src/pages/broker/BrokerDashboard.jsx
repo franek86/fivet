@@ -1,10 +1,13 @@
+import { useUser } from "../../hooks/useAuth.js";
 import BrokerDashboardHeader from "../../components/dashboard/broker/BrokerDashboardHeader.jsx";
-import VerificationGate from "../VerificationGate.jsx";
+import VerificationBannerStatus from "../VerificationBannerStatus.jsx";
 
 const BrokerDashboard = () => {
+  const { data: user } = useUser();
+  const status = user.brokerProfile?.verificationStatus;
   return (
     <div>
-      <VerificationGate />
+      <VerificationBannerStatus status={status} />
       <BrokerDashboardHeader />
     </div>
   );

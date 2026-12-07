@@ -12,15 +12,14 @@ import Dropdown from "../ui/Dropdown.jsx";
 import Pagination from "../Pagination.jsx";
 import VerificationSelect from "./VerificationSelect.jsx";
 import FilterPanel from "../filter-panel/filterPanel.jsx";
+import Sort from "../ui/Sort.jsx";
+import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 
 import { customFormatDate } from "../../utils/formatDate.js";
+import { closeModalByName, openModalByName } from "../../slices/modalSlice.js";
 
 import { useDeleteUserProfile, useGetUserProfile, useUpdateUserProfileVerification } from "../../hooks/useProfile.js";
-import { closeModalByName, openModalByName } from "../../slices/modalSlice.js";
-import { useAdminSocket } from "../../hooks/useAdminSocket.js";
-import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 import { useSideFilters } from "../../hooks/useSideFilters.js";
-import Sort from "../ui/Sort.jsx";
 
 const DEFAULT_FILTERS = {
   plan: [],
@@ -67,8 +66,6 @@ function UserProfileList() {
   const { mutate: updateVerification } = useUpdateUserProfileVerification();
   const { mutate } = useDeleteUserProfile();
   const dispatch = useDispatch();
-
-  useAdminSocket();
 
   const handleVerificationChange = (userId, verificationStatus) => {
     updateVerification({

@@ -5,10 +5,7 @@ import styled from "styled-components";
 import Sidebar from "../components/Sidebar.jsx";
 import Header from "../components/header/Header.jsx";
 
-import { useSocketAuth } from "../hooks/useSocketAuth.js";
-
-import { useUser } from "../hooks/useAuth.js";
-import { useUserSocket } from "../hooks/useUserSocket.js";
+import { useNotificationSocket } from "../hooks/useNotificationSocket.js";
 
 const LayoutGrid = styled.div`
   min-height: 100vh;
@@ -38,13 +35,7 @@ const Main = styled.main`
 `;
 
 function MainLayout() {
-  const { data: user } = useUser();
-
-  if (user?.role !== "ADMIN") {
-    useUserSocket(user?.id ?? "");
-  }
-
-  useSocketAuth();
+  useNotificationSocket();
 
   return (
     <LayoutGrid>

@@ -19,14 +19,14 @@ import { sendRequestToOwner } from "../../services/apiBrokerAssignment.js";
 
 import { PAGE_SIZE } from "../../constants/index.js";
 
-const OwnerList = () => {
-  const DEFAULT_FILTERS = {
-    page: 1,
-    limit: PAGE_SIZE,
-    sortBy: "createdAt",
-    order: "desc",
-  };
+const DEFAULT_FILTERS = {
+  page: 1,
+  limit: PAGE_SIZE,
+  sortBy: "createdAt",
+  order: "desc",
+};
 
+const OwnerList = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const dispatch = useDispatch();
@@ -38,7 +38,7 @@ const OwnerList = () => {
   const [loadingOwnerId, setLoadingOwnerId] = useState(null);
 
   /* get all owners */
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: ["owners", { ...filters, search: debouncedSearch }],
     queryFn: () => getOwnerLists({ ...filters, search: debouncedSearch }),
   });
@@ -47,7 +47,7 @@ const OwnerList = () => {
     mutationFn: sendRequestToOwner,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["owners"] });
-      queryClient.invalidateQueries({ queryKey: ["brokers"] });
+      //queryClient.invalidateQueries({ queryKey: ["brokers"] });
       toast.success("Request sent to owner successfully");
       setLoadingOwnerId(null);
     },
@@ -68,7 +68,7 @@ const OwnerList = () => {
   };
 
   /* Current filters */
-  const hasFilters = Boolean(filters.search);
+  const hasFilters = Boolean(debouncedSearch);
 
   /* Reset filters */
   const resetFilters = () => {
@@ -76,13 +76,9 @@ const OwnerList = () => {
     setFilters(DEFAULT_FILTERS);
   };
 
-  if (isLoading) return <TablePlaceholder count={filters.limit} />;
+  if (isLoading) return <TablePlaceholder count={6} />;
 
-  if (!isLoading && data.owners?.length < 1) {
-    if (!hasFilters) {
-      return <EmtpyFilterState title='No owners match in your filters' onHandleReset={resetFilters} />;
-    }
-
+  if (!isLoading && data.owners?.length === 0 && !hasFilters) {
     return (
       <EmptyState message='No verified owner' icon={<Anchor />}>
         <p>Owners must by verifed by admin.</p>
@@ -92,115 +88,119 @@ const OwnerList = () => {
 
   return (
     <Container>
-      <OwnerListHeader data={data} />
+      {!isLoading && !isFetching && data?.owner?.length === 0 && hasFilters ? (
+        <EmtpyFilterState title='No owners match in your filters' onHandleReset={resetFilters} />
+      ) : (
+        <>
+          <OwnerListHeader data={data} />
+          <OwnerListWrapper>
+            {data.owners.map((owner) => {
+              const status = getStatus(owner);
 
-      <OwnerListWrapper>
-        {data.owners.map((owner) => {
-          const status = getStatus(owner);
+              return (
+                <OwnerCard key={owner.id}>
+                  <OwnerInfo>
+                    <Avatar>
+                      {owner.company?.logo ? (
+                        <AvatarImage src={owner.company?.logo} alt={owner.fullName} />
+                      ) : (
+                        owner.fullName?.charAt(0).toUpperCase()
+                      )}
+                    </Avatar>
 
-          return (
-            <OwnerCard key={owner.id}>
-              <OwnerInfo>
-                <Avatar>
-                  {owner.company?.logo ? (
-                    <AvatarImage src={owner.company?.logo} alt={owner.fullName} />
-                  ) : (
-                    owner.fullName?.charAt(0).toUpperCase()
-                  )}
-                </Avatar>
+                    <Info>
+                      <Name>{owner.fullName}</Name>
 
-                <Info>
-                  <Name>{owner.fullName}</Name>
+                      {owner.company && <Company>{owner.company?.name}</Company>}
 
-                  {owner.company && <Company>{owner.company?.name}</Company>}
+                      <Location>
+                        {owner.company?.city && owner.company?.country
+                          ? `${owner.company?.city}, ${owner.company?.country}`
+                          : owner.company?.country || "Location not available"}
+                      </Location>
 
-                  <Location>
-                    {owner.company?.city && owner.company?.country
-                      ? `${owner.company?.city}, ${owner.company?.country}`
-                      : owner.company?.country || "Location not available"}
-                  </Location>
+                      {status === "ACCEPTED" && <div className='status'>Request accepted</div>}
+                    </Info>
+                  </OwnerInfo>
 
-                  {status === "ACCEPTED" && <div className='status'>Request accepted</div>}
-                </Info>
-              </OwnerInfo>
+                  <RightSide>
+                    <Verification $verificationStatus={owner.ownerProfile?.verificationStatus}>
+                      <StatusDot $verificationStatus={owner.ownerProfile?.verificationStatus} />
+                      {owner.ownerProfile?.verificationStatus === "PENDING" ? (
+                        <p>Waiting for admin approval.</p>
+                      ) : (
+                        <>
+                          <ShieldCheck />
+                          <div>USER {owner.ownerProfile?.verificationStatus}</div>
+                        </>
+                      )}
+                    </Verification>
 
-              <RightSide>
-                <Verification $verificationStatus={owner.ownerProfile?.verificationStatus}>
-                  <StatusDot $verificationStatus={owner.ownerProfile?.verificationStatus} />
-                  {owner.ownerProfile?.verificationStatus === "PENDING" ? (
-                    <p>Waiting for admin approval.</p>
-                  ) : (
-                    <>
-                      <ShieldCheck />
-                      <div>USER {owner.ownerProfile?.verificationStatus}</div>
-                    </>
-                  )}
-                </Verification>
-
-                <Action>
-                  {status === "PENDING" && (
-                    <StatusButton $status='PENDING' disabled>
-                      Request pending
-                    </StatusButton>
-                  )}
-                  {status === "ACCEPTED" && (
-                    <StatusButton $status='ACCEPTED' onClick={() => handleChatClick()}>
-                      <MessageCircleMore size={16} /> Start chat
-                    </StatusButton>
-                  )}
-                  {status === "REJECTED" && (
-                    <StatusButton
-                      $status='DECLINED'
-                      onClick={() => {
-                        setLoadingOwnerId(owner.id);
-                        sendRequestMutation.mutate(owner.id);
-                      }}
-                      disabled={loadingOwnerId === owner.id}
-                    >
-                      {loadingOwnerId === owner.id ? "Sending..." : "Send again"}
-                    </StatusButton>
-                  )}
-                  {status === "CANCELLED" && (
-                    <Button
-                      onClick={() => {
-                        setLoadingOwnerId(owner.id);
-                        sendRequestMutation.mutate(owner.id);
-                      }}
-                      disabled={loadingOwnerId === owner.id}
-                    >
-                      {loadingOwnerId === owner.id ? "Sending..." : "Send request"}
-                    </Button>
-                  )}
-                  {status === "NOT_CONNECTED" && (
-                    <Button
-                      onClick={() => {
-                        setLoadingOwnerId(owner.id);
-                        sendRequestMutation.mutate(owner.id);
-                      }}
-                      disabled={loadingOwnerId === owner.id}
-                    >
-                      {loadingOwnerId === owner.id ? "Sending..." : "Send request"}
-                    </Button>
-                  )}
-                </Action>
-              </RightSide>
-            </OwnerCard>
-          );
-        })}
-      </OwnerListWrapper>
-
-      <Pagination
-        count={data?.meta?.total}
-        page={data?.meta?.page}
-        limit={data?.meta?.limit}
-        totalPages={data?.meta?.totalPages}
-        onPageChange={(page) =>
-          setFilters((prev) => ({
-            ...prev,
-            page,
-          }))
-        }
-      />
+                    <Action>
+                      {status === "PENDING" && (
+                        <StatusButton $status='PENDING' disabled>
+                          Request pending
+                        </StatusButton>
+                      )}
+                      {status === "ACCEPTED" && (
+                        <StatusButton $status='ACCEPTED' onClick={() => handleChatClick()}>
+                          <MessageCircleMore size={16} /> Start chat
+                        </StatusButton>
+                      )}
+                      {status === "REJECTED" && (
+                        <StatusButton
+                          $status='DECLINED'
+                          onClick={() => {
+                            setLoadingOwnerId(owner.id);
+                            sendRequestMutation.mutate(owner.id);
+                          }}
+                          disabled={loadingOwnerId === owner.id}
+                        >
+                          {loadingOwnerId === owner.id ? "Sending..." : "Send again"}
+                        </StatusButton>
+                      )}
+                      {status === "CANCELLED" && (
+                        <Button
+                          onClick={() => {
+                            setLoadingOwnerId(owner.id);
+                            sendRequestMutation.mutate(owner.id);
+                          }}
+                          disabled={loadingOwnerId === owner.id}
+                        >
+                          {loadingOwnerId === owner.id ? "Sending..." : "Send request"}
+                        </Button>
+                      )}
+                      {status === "NOT_CONNECTED" && (
+                        <Button
+                          onClick={() => {
+                            setLoadingOwnerId(owner.id);
+                            sendRequestMutation.mutate(owner.id);
+                          }}
+                          disabled={loadingOwnerId === owner.id}
+                        >
+                          {loadingOwnerId === owner.id ? "Sending..." : "Send request"}
+                        </Button>
+                      )}
+                    </Action>
+                  </RightSide>
+                </OwnerCard>
+              );
+            })}
+          </OwnerListWrapper>
+          <Pagination
+            count={data?.meta?.total}
+            page={data?.meta?.page}
+            limit={data?.meta?.limit}
+            totalPages={data?.meta?.totalPages}
+            onPageChange={(page) =>
+              setFilters((prev) => ({
+                ...prev,
+                page,
+              }))
+            }
+          />
+        </>
+      )}
     </Container>
   );
 };

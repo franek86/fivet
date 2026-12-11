@@ -11,7 +11,6 @@ import TablePlaceholder from "../../components/ui/TablePlaceholder.jsx";
 import Pagination from "../Pagination.jsx";
 import Sort from "../ui/Sort.jsx";
 import EmptyState from "../EmptyState.jsx";
-import FilterPanel from "../filter-panel/filterPanel.jsx";
 
 import { useSelectDeleteItem } from "../../hooks/useSelectDeleteItem.js";
 import { useDeleteBlog, useGetBlogs } from "../../hooks/useBlog.js";
@@ -21,6 +20,7 @@ import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 import { useSideFilters } from "../../hooks/useSideFilters.js";
 import { useGetBlogCategories } from "../../hooks/useBlogCategory.js";
 import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
+import FilterPanel from "../filter-panel/FilterPanel.jsx";
 
 const DEFAULT_FILTERS = {
   search: "",

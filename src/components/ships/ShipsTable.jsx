@@ -10,7 +10,6 @@ import ShipSelectedFilters from "./ship-table/ShipSelectedFilters.jsx";
 import AppShip from "./AddShip.jsx";
 import ShipList from "./ship-table/ShipList.jsx";
 import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
-import FilterPanel from "../filter-panel/filterPanel.jsx";
 
 import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 
@@ -23,6 +22,7 @@ import { useSideFilters } from "../../hooks/useSideFilters.js";
 
 import { DEFAULT_FILTERS } from "../../constants/index.js";
 import { setClearSearch } from "../../slices/searchSlice.js";
+import FilterPanel from "../filter-panel/FilterPanel.jsx";
 
 function ShipsTable() {
   //fetch ships type

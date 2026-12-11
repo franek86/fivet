@@ -11,10 +11,10 @@ import Button from "../ui/Button.jsx";
 import Dropdown from "../ui/Dropdown.jsx";
 import Pagination from "../Pagination.jsx";
 import VerificationSelect from "./VerificationSelect.jsx";
-import FilterPanel from "../filter-panel/filterPanel.jsx";
 import Sort from "../ui/Sort.jsx";
-import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
+import FilterPanel from "../filter-panel/FilterPanel.jsx";
 
+import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 import { customFormatDate } from "../../utils/formatDate.js";
 import { closeModalByName, openModalByName } from "../../slices/modalSlice.js";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import moment from "moment";
+
 import { isDate, isValid } from "date-fns";
 
 /**
@@ -10,18 +10,10 @@ const statusEnum = z.enum(["PLANNED", "DONE", "CANCELLED"]);
 const priorityEnum = z.enum(["LOW", "MEDIUM", "HIGH"]);
 const blogStatusEnum = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);
 
-/**
- * Normalizes different date input types into a native JavaScript Date object.
- * Accepts: Date instance, Moment.js object, ISO date string
- * Returns: Date object if valid, undefined if value is empty or unsupported
- */
-/* const datePreprocess = (arg) => {
-  if (!arg) return undefined;
-  if (arg instanceof Date) return arg;
-  if (moment.isMoment(arg)) return arg.toDate();
-  if (typeof arg === "string") return new Date(arg);
-  return undefined;
-}; */
+const emptyToUndefined = (v) => (v === "" || v === null ? undefined : v);
+const optionalNumber = z.preprocess(emptyToUndefined, z.coerce.number().positive().optional());
+const optionalDate = z.preprocess(emptyToUndefined, z.coerce.date().optional());
+const requiredNumber = (label) => z.coerce.number({ invalid_type_error: `${label} must be a number` }).positive(`${label} is required`);
 
 const datePreprocess = (arg) => {
   if (!arg) return undefined;
@@ -38,11 +30,6 @@ const datePreprocess = (arg) => {
   return undefined;
 };
 
-/**
- * Converts a comma-separated tag string into an array of trimmed tags.
- * Example: "react, javascript, frontend" -> ["react", "javascript", "frontend"]
- * If the value is already an array, it is returned unchanged.
- */
 const tagsPreprocess = (val) => {
   if (typeof val === "string") {
     return val
@@ -67,50 +54,60 @@ export const ShipImageSchema = z.object({
  * Create ship validation schema
  */
 export const createShipSchema = z.object({
-  shipName: z.string().min(1, "Ship name is required"),
-  slug: z.string().min(1, "Slug is required"),
+  shipName: z.string().trim().min(1, "Ship name is required").max(150),
+  slug: z
+    .string()
+    .trim()
+    .min(1, "Slug is required")
+    .max(120)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes"),
   typeId: z.string().min(1, "Ship type is required"),
-  imo: z.coerce.number({ invalid_type_error: "IMO must be a number" }).int().min(1, "IMO is required"),
-  buildYear: z.coerce.number(),
-  buildCountry: z.string().optional(),
-  flag: z.string().optional(),
+  imo: z.coerce
+    .number({ invalid_type_error: "IMO must be a number" })
+    .int()
+    .min(1000000, "IMO must have 7 digits")
+    .max(9999999, "IMO must have 7 digits"),
+  buildYear: z.coerce
+    .number({ invalid_type_error: "Build year is required" })
+    .int()
+    .min(1900)
+    .max(new Date().getFullYear() + 1),
+  price: z.coerce.number({ invalid_type_error: "Price must be a number" }).min(0).max(1_000_000_000),
 
-  price: z.coerce.number({ invalid_type_error: "Price must be a number" }).int().min(1, "Price is required"),
-  currency: z.string().optional(),
+  dwt: requiredNumber("DWT"),
+  lengthOverall: requiredNumber("Length"),
+  beam: requiredNumber("Beam"),
+  draft: requiredNumber("Draft"),
 
   mainEngine: z.string().optional(),
   enginePower: z.string().optional(),
-  dwt: z.coerce.number(),
-  lengthOverall: z.coerce.number(),
-  netTonnage: z.coerce.number().optional(),
-  grossTonnage: z.coerce.number().optional(),
-  beam: z.coerce.number(),
-  draft: z.coerce.number(),
+
+  netTonnage: optionalNumber,
+  grossTonnage: optionalNumber,
+  cruisingSpeed: optionalNumber,
+  ssDueDate: optionalDate,
+  ddDueDate: optionalDate,
+
   cargoCapacity: z.coerce.string().optional(),
-
   fuelType: z.coerce.string().optional(),
-  cruisingSpeed: z.coerce.number().optional(),
-
-  classNotation: z.string().optional(),
-  ssDueDate: z.coerce.date().optional(),
-  ddDueDate: z.coerce.date().optional(),
   currentPort: z.coerce.string().optional(),
   nextPort: z.coerce.string().optional(),
 
+  classNotation: z.string().optional(),
+  buildCountry: z.string().optional(),
+  flag: z.string().optional(),
+  currency: z.string().optional(),
+
   description: z.string().optional(),
-  images: z.array(ShipImageSchema).optional(),
+  imagesAlt: z.record(z.string()).optional(),
+  mainImageAlt: z.string().optional(),
+
   mainImage: z
     .instanceof(File, { message: "A main image is required." })
-    .refine((file) => file.size <= 5 * 1024 * 1024, {
-      message: "File size should not exceed 5MB",
-    })
-    .refine((file) => file.type.startsWith("image/"), {
-      message: "Only image files are allowed",
-    }),
-  imagesAlt: z.record(z.string()).optional(),
+    .refine((f) => f.size <= 5 * 1024 * 1024, "File size should not exceed 5MB")
+    .refine((f) => ["image/jpeg", "image/png", "image/webp"].includes(f.type), "Only JPG, PNG or WebP"),
 
-  mainImageAlt: z.string().optional(),
-  isPublished: z.boolean().optional(),
+  images: z.array(ShipImageSchema).optional(),
 });
 
 /**

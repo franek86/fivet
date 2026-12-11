@@ -12,6 +12,7 @@ import { DEFAULT_PAGINATION_FILTER } from "../../constants/index.js";
 
 const ApprovalList = () => {
   const { data, isLoading } = usePendingShips(DEFAULT_PAGINATION_FILTER);
+
   const queryClient = useQueryClient();
 
   const { mutate } = useMutation({
@@ -27,7 +28,7 @@ const ApprovalList = () => {
 
   if (isLoading) return <TablePlacehoder count={6} />;
 
-  const vessels = data?.data;
+  const vessels = data?.ships;
 
   const onApprove = (id, data) => {
     mutate({

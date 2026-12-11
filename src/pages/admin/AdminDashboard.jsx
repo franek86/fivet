@@ -16,7 +16,6 @@ import RecentSubscribers from "../../components/dashboard/RecentSubscribers.jsx"
 
 function AdminDashboard() {
   const { data: statistics, isLoading: isStatisticLoading } = useAdminDashboardData();
-
   const { data: user } = useUser();
 
   return (

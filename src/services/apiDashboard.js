@@ -6,8 +6,7 @@ import apiClient from "./axiosConfig.js";
 export const getAdminDashboardStatistic = async () => {
   try {
     const res = await apiClient.get("/statistics/admin");
-    console.log(res.data.data);
-    return res.data.data;
+    return res.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";
     throw new Error(message);

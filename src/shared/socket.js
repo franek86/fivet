@@ -1,5 +1,6 @@
 // src/socket.js
 import { io } from "socket.io-client";
+import { getAccessToken } from "../services/axiosConfig.js";
 
 // your backend URL
 const BACKEND_URL = import.meta.env.VITE_API_BASE_URL;
@@ -9,6 +10,7 @@ const socket = io(BACKEND_URL, {
   transports: ["websocket"],
   reconnection: true,
   autoConnect: false,
+  auth: (cb) => cb({ token: getAccessToken() }),
 });
 
 socket.on("connect", () => {

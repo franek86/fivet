@@ -123,7 +123,6 @@ export const publishShipApi = async (id, isPublished, userId) => {
 */
 
 export const updateShipListsingStatus = async ({ shipId, status, rejectionReason }) => {
-  console.log({ shipId, status, rejectionReason });
   try {
     const res = await apiClient.patch(`/ships/${shipId}/approval`, { status, rejectionReason });
     return res.data;

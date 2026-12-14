@@ -9,6 +9,7 @@ import TablePlacehoder from "../ui/TablePlaceholder.jsx";
 import { updateShipListsingStatus } from "../../services/apiShips.js";
 import { usePendingShips } from "../../hooks/ships/usePendingShips.js";
 import { DEFAULT_PAGINATION_FILTER } from "../../constants/index.js";
+import { useNavigate } from "react-router";
 
 const ApprovalList = () => {
   const { data, isLoading } = usePendingShips(DEFAULT_PAGINATION_FILTER);
@@ -71,6 +72,7 @@ const ApprovalList = () => {
 const ApprovalCard = ({ vessel, onApprove, onReject }) => {
   const [showReject, setShowReject] = useState(false);
   const [reason, setReason] = useState("");
+  const navigate = useNavigate();
 
   const handleReject = () => {
     if (!reason.trim()) return;
@@ -107,7 +109,7 @@ const ApprovalCard = ({ vessel, onApprove, onReject }) => {
             </Meta>
 
             <Submitted>
-              Submitted by <strong>{vessel.listedBy?.name || "Unknown user"}</strong>
+              Submitted by <strong>{vessel.listedBy?.fullName || "Unknown user"}</strong>
             </Submitted>
           </Info>
         </VesselInfo>
@@ -119,6 +121,7 @@ const ApprovalCard = ({ vessel, onApprove, onReject }) => {
 
       {!showReject ? (
         <Actions>
+          <ViewButton onClick={() => navigate(`/admin/vessels/${vessel.id}`)}>View</ViewButton>
           <RejectButton onClick={() => setShowReject(true)}>Reject</RejectButton>
 
           <ApproveButton onClick={() => onApprove?.(vessel.id, "VERIFIED")}>
@@ -392,8 +395,8 @@ const RejectButton = styled.button`
   border: 1px solid var(--color-border);
   border-radius: 8px;
 
-  background: var(--color-white);
-  color: var(--color-success-600);
+  background: var(--color-danger-600);
+  color: var(--color-white);
 
   font-size: 13px;
   font-weight: 600;
@@ -401,9 +404,30 @@ const RejectButton = styled.button`
   cursor: pointer;
 
   &:hover {
-    background: var(--color-success-600);
+    background: var(--color-danger);
+    color: var(--color-text);
+    border-color: var(--color-danger);
+  }
+`;
+
+const ViewButton = styled.button`
+  padding: 9px 15px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  background: var(--color-white);
+  color: var(--color-accent-600);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-accent-600);
     color: var(--color-white);
-    border-color: var(--color-success-600);
+    border-color: var(--color-accent-600);
   }
 `;
 

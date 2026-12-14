@@ -12,8 +12,11 @@ export const fetchChatMessagesApi = async (conversationId) => {
 };
 
 export const fetchChatConversationApi = async (filters) => {
+  const params = {
+    search: filters.search,
+  };
   try {
-    const response = await apiClient.get("/chat/conversations", { params: filters });
+    const response = await apiClient.get("/chat/conversations", { params });
     return response.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";

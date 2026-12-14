@@ -68,7 +68,7 @@ export const useDeleteNotification = () => {
     mutationFn: (id) => deleteNotificationApi(id),
     onSuccess: () => {
       toast.success("Notification successfully deleted.");
-      queryClient.invalidateQueries(["unread-notification", "notifications"]);
+      queryClient.invalidateQueries(["notifications"]);
     },
     onError: (error) => {
       toast.error(error.message);

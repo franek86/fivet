@@ -4,8 +4,7 @@ import styled from "styled-components";
 
 import Sidebar from "../components/Sidebar.jsx";
 import Header from "../components/header/Header.jsx";
-
-import { useNotificationSocket } from "../hooks/useNotificationSocket.js";
+import useSocketNotifications from "../hooks/useSocketNotification.js";
 
 const LayoutGrid = styled.div`
   min-height: 100vh;
@@ -35,7 +34,7 @@ const Main = styled.main`
 `;
 
 function MainLayout() {
-  useNotificationSocket();
+  useSocketNotifications();
 
   return (
     <LayoutGrid>

@@ -42,25 +42,9 @@ export default function Chat() {
 
   const onlineUsers = new Set(onlineUsersIds);
 
-  /* Join/leave conversation */
-  useEffect(() => {
-    if (!selectedConversation?.id) {
-      return;
-    }
-
-    const conversationId = selectedConversation.id;
-
-    socket.emit("conversation:join", conversationId);
-
-    return () => {
-      socket.emit("conversation:leave", conversationId);
-    };
-  }, [selectedConversation?.id]);
-
-  /* Get messages */
+  /* Join/leave + messages + realtime */
   useEffect(() => {
     const conversationId = selectedConversation?.id;
-
     if (!conversationId) {
       setMessages([]);
       return;
@@ -70,82 +54,75 @@ export default function Chat() {
 
     const loadMessages = async () => {
       try {
-        setMessages([]);
         const result = await fetchChatMessagesApi(conversationId);
-        if (!cancelled) {
-          setMessages(result);
-        }
+        if (!cancelled) setMessages(result);
       } catch (error) {
-        if (!cancelled) {
-          console.error("Failed to load chat messages:", error);
-        }
+        if (!cancelled) console.error("Failed to load chat messages:", error);
       }
     };
 
+    const join = () => {
+      socket.emit("conversation:join", conversationId);
+      socket.emit("conversation:read", conversationId);
+    };
+
+    const onConnect = () => {
+      join();
+      loadMessages();
+    };
+
+    const handleNewMessage = (newMessage) => {
+      if (newMessage?.conversationId !== conversationId) return;
+
+      setMessages((prev) => (prev.some((m) => m.id === newMessage.id) ? prev : [...prev, newMessage]));
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+
+      if (newMessage.senderId !== user?.id) {
+        socket.emit("conversation:read", conversationId);
+      }
+    };
+
+    const onChatError = (e) => console.error("chat:error", e.message);
+
+    setMessages([]);
     loadMessages();
+    join();
+
+    socket.on("connect", onConnect);
+    socket.on("message:new", handleNewMessage);
+    socket.on("chat:error", onChatError);
 
     return () => {
       cancelled = true;
-    };
-  }, [selectedConversation?.id]);
-
-  /* Handle new message  in real-time*/
-  useEffect(() => {
-    const conversationId = selectedConversation?.id;
-
-    if (!conversationId) {
-      return;
-    }
-
-    const handleNewMessage = (newMessage) => {
-      if (newMessage?.conversationId !== conversationId) {
-        return;
-      }
-      setMessages((previousMessages) => {
-        const exists = previousMessages.some((item) => item.id === newMessage.id);
-        if (exists) {
-          return previousMessages;
-        }
-        return [...previousMessages, newMessage];
-      });
-    };
-
-    //console.log("New message ", newMessage);
-
-    socket.emit("conversation:red", conversationId);
-    /*  if (newMessage?.senderId !== user?.id) {
-    } */
-    socket.on("message:new", handleNewMessage);
-
-    return () => {
+      socket.emit("conversation:leave", conversationId);
+      socket.off("connect", onConnect);
       socket.off("message:new", handleNewMessage);
+      socket.off("chat:error", onChatError);
     };
-  }, [selectedConversation?.id, user?.id]);
+  }, [selectedConversation?.id, user?.id, queryClient]);
 
   /* Select conversation */
   const handleSelectConversation = (conversation) => {
     setSelectedConversation(conversation);
     setMessage("");
 
-    queryClient.setQueryData({ queryKey: ["conversations"] }, (oldData) => {
-      if (!oldData) return oldData;
-
-      return {
-        ...oldData,
-        conversations: oldData.conversations.map((item) => (item.id === conversation.id ? { ...item, unreadCount: 0 } : item)),
-      };
-    });
-
-    socket.emit("conversation:read", conversation.id);
+    // nepročitano odmah na 0 (server potvrdi preko conversation:read iz efekta)
+    queryClient.setQueriesData({ queryKey: ["conversations"] }, (old) =>
+      old
+        ? {
+            ...old,
+            conversations: old.conversations.map((c) => (c.id === conversation.id ? { ...c, unreadCount: 0 } : c)),
+          }
+        : old,
+    );
   };
 
-  /* Handle send message */
+  /* Send message */
   const handleSendMessage = (event) => {
     event.preventDefault();
     const content = message.trim();
-    if (!content || !selectedConversation?.id) {
-      return;
-    }
+    if (!content || !selectedConversation?.id) return;
+
     socket.emit("message:send", { conversationId: selectedConversation.id, content });
     setMessage("");
   };

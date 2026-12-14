@@ -16,6 +16,20 @@ function useSocketNotifications() {
   useEffect(() => {
     if (!userId || !role) return;
 
+    const onChatNotification = ({ conversationId, content }) => {
+      // odmah povećaj brojač (odaziv bez čekanja mreže)
+      queryClient.setQueriesData({ queryKey: ["conversations"] }, (old) =>
+        old
+          ? {
+              ...old,
+              conversations: old.conversations.map((c) => (c.id === conversationId ? { ...c, unreadCount: (c.unreadCount ?? 0) + 1 } : c)),
+            }
+          : old,
+      );
+
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    };
+
     const setCount = (count) => queryClient.setQueryData(KEY, (old) => (old ? { ...old, unreadCount: count } : old));
     const refreshList = () => queryClient.invalidateQueries({ queryKey: KEY });
 
@@ -62,6 +76,7 @@ function useSocketNotifications() {
     } else {
       socket.on("user:notification:new", onUserNew);
       socket.on("user:notification:count", onUserCount);
+      socket.on("message:notification", onChatNotification);
       socket.on("ship:reviewed", onShipReviewed);
     }
 
@@ -75,6 +90,7 @@ function useSocketNotifications() {
       socket.off("admin:notification:count", onAdminCount);
       socket.off("user:notification:new", onUserNew);
       socket.off("user:notification:count", onUserCount);
+      socket.off("message:notification", onChatNotification);
       socket.off("ship:reviewed", onShipReviewed);
       disconnectSocket();
     };

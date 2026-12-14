@@ -6,7 +6,86 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { closeNav } from "../../slices/uiSlice.js";
 
-import PremiumSticker from "../ui/PremiumSticker.jsx";
+const NavItem = ({ item, badge }) => {
+  const [menuPos, setMenuPos] = useState({ top: 0 });
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+  const dropdownRef = useRef(null);
+
+  const dispatch = useDispatch();
+
+  const hasChildren = !!item.children;
+
+  const handleOpenDropdownFloat = () => {
+    const rect = menuRef.current.getBoundingClientRect();
+    setMenuPos({
+      top: rect.bottom - 50,
+    });
+    setOpen((prev) => !prev);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (!menuRef.current?.contains(e.target) && !dropdownRef.current?.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  if (hasChildren) {
+    return (
+      <>
+        <NavDropdown ref={menuRef} onClick={() => handleOpenDropdownFloat()}>
+          <NavDropdownInner>
+            <item.icon size={20} />
+            <NavContent>{item.label}</NavContent>
+          </NavDropdownInner>
+
+          {open ? (
+            <NavDropdownIcon>
+              <ChevronRight size={16} />
+            </NavDropdownIcon>
+          ) : (
+            <NavDropdownIcon>
+              <ChevronDown size={16} />
+            </NavDropdownIcon>
+          )}
+        </NavDropdown>
+        {open && (
+          <NavDropdownContent top={menuPos.top} ref={dropdownRef}>
+            {item.children.map((child) => (
+              <NavList
+                key={child.label}
+                to={child.href}
+                end
+                onClick={() => {
+                  setOpen(false);
+                  dispatch(closeNav());
+                }}
+              >
+                <NavDropdownContentItem>{child.label}</NavDropdownContentItem>
+              </NavList>
+            ))}
+          </NavDropdownContent>
+        )}
+      </>
+    );
+  }
+  return (
+    <NavList to={item.href} onClick={() => dispatch(closeNav())}>
+      <item.icon size={20} />
+      <NavContent>
+        {item.label}
+        {badge > 0 && <NavBadge>{badge > 99 ? "99+" : badge}</NavBadge>}
+      </NavContent>
+    </NavList>
+  );
+};
+
+export default NavItem;
 
 const NavContent = styled.div`
   position: relative;
@@ -126,95 +205,6 @@ const NavBadge = styled.span`
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: var(--color-success);
+  background-color: var(--color-danger-600);
   color: var(--color-white);
 `;
-
-const NavItem = ({ item, badgeMap }) => {
-  const [menuPos, setMenuPos] = useState({ top: 0 });
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef(null);
-  const dropdownRef = useRef(null);
-
-  const dispatch = useDispatch();
-
-  const hasChildren = !!item.children;
-
-  const handleOpenDropdownFloat = () => {
-    const rect = menuRef.current.getBoundingClientRect();
-    setMenuPos({
-      top: rect.bottom - 50,
-    });
-    setOpen((prev) => !prev);
-  };
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (!menuRef.current?.contains(e.target) && !dropdownRef.current?.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  if (hasChildren) {
-    return (
-      <>
-        <NavDropdown ref={menuRef} onClick={() => handleOpenDropdownFloat()}>
-          <NavDropdownInner>
-            <item.icon size={20} />
-            <NavContent>{item.label}</NavContent>
-          </NavDropdownInner>
-
-          {open ? (
-            <NavDropdownIcon>
-              <ChevronRight size={16} />
-            </NavDropdownIcon>
-          ) : (
-            <NavDropdownIcon>
-              <ChevronDown size={16} />
-            </NavDropdownIcon>
-          )}
-        </NavDropdown>
-        {open && (
-          <NavDropdownContent top={menuPos.top} ref={dropdownRef}>
-            {item.children.map((child) => (
-              <NavList
-                key={child.label}
-                to={child.href}
-                end
-                onClick={() => {
-                  setOpen(false);
-                  dispatch(closeNav());
-                }}
-              >
-                <NavDropdownContentItem>
-                  {child.label}
-                  {child.requiredPlan === "PREMIUM" && <PremiumSticker />}
-                </NavDropdownContentItem>
-              </NavList>
-            ))}
-          </NavDropdownContent>
-        )}
-      </>
-    );
-  }
-  return (
-    <NavList to={item.href} onClick={() => dispatch(closeNav())}>
-      <item.icon size={20} />
-      <NavContent>
-        {item.label}
-        {item.requiredPlan === "PREMIUM" && <PremiumSticker />}
-        {item.badge && badgeMap > 0 && <NavBadge>{badgeMap}</NavBadge>}
-        {badgeMap > 0 && <NavBadge>{badgeMap}</NavBadge>}
-        {/* {badgeMap.map((b) => {
-          <NavBadge>{b}</NavBadge>;
-        })} */}
-      </NavContent>
-    </NavList>
-  );
-};
-
-export default NavItem;

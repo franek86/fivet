@@ -22,15 +22,14 @@ const HeaderWrap = styled.header`
 `;
 
 const HeaderLeft = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 2rem;
+  flex: 1;
 `;
 
 const HeaderRight = styled.div`
   display: flex;
   position: relative;
   z-index: 1;
+  gap: 1.5rem;
 `;
 
 const Dropdown = styled.div`
@@ -83,12 +82,10 @@ const Header = () => {
 
   return (
     <HeaderWrap>
-      <HeaderLeft>
-        <NotificationIcon />
-        {data.role !== "ADMIN" && <SubscriptionStatus subscription={data?.subscription[0]?.plan} />}
-      </HeaderLeft>
+      <HeaderLeft>{data.role !== "ADMIN" && <SubscriptionStatus subscription={data?.subscription[0]?.plan} />}</HeaderLeft>
 
       <HeaderRight ref={dropDownRef}>
+        <NotificationIcon />
         <AvatarButton onClick={() => setIsOpen((prev) => !prev)}>
           <Avatar />
         </AvatarButton>

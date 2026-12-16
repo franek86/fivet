@@ -79,19 +79,26 @@ function CompanyProfileData() {
         <Button>{loadUpdateCompanyProfile ? "Editing..." : "Edit"}</Button>
       </div>
       <div className='profile-grid'>
-        <Input register={register} {...register("name")} label='Name' directions='column' />
-        <Input register={register} {...register("legalName")} label='Legal name' directions='column' />
-        <Input register={register} {...register("vat")} label='Vat no.' directions='column' />
-        <Input type='email' register={register} {...register("email")} label='Email' directions='column' />
+        <Input register={register} {...register("name")} label='Comapny Name' placeholder='e.g. Fivet' directions='column' />
+        <Input register={register} {...register("legalName")} label='Legal name' placeholder='e.g. Fivet limited co.' directions='column' />
+        <Input register={register} {...register("vat")} label='Vat no.' placeholder='e.g. 12345678' directions='column' />
+        <Input
+          type='email'
+          register={register}
+          {...register("email")}
+          label='Email'
+          placeholder='e.g. company@email.com'
+          directions='column'
+        />
       </div>
       <div className='profile-grid'>
-        <Input register={register} {...register("country")} label='Country' directions='column' />
-        <Input register={register} {...register("city")} label='City' directions='column' />
-        <Input register={register} {...register("address")} label='Address' directions='column' />
+        <Input register={register} {...register("country")} label='Country' placeholder='e.g. Croatia' directions='column' />
+        <Input register={register} {...register("city")} label='City' placeholder='e.g. Zagreb' directions='column' />
+        <Input register={register} {...register("address")} label='Address' placeholder='e.g. Company xx' directions='column' />
       </div>
       <div className='profile-grid'>
-        <Input register={register} {...register("phone")} label='Phone' directions='column' />
-        <Input register={register} {...register("website")} label='Website' directions='column' />
+        <Input register={register} {...register("phone")} label='Phone' placeholder='e.g. 00xx xxx xxx' directions='column' />
+        <Input register={register} {...register("website")} label='Website' placeholder='e.g. www.company.com' directions='column' />
       </div>
     </StyledForm>
   );

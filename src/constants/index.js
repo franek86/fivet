@@ -122,6 +122,7 @@ export const CURRENCY = [
 
 /* Defulat filters */
 export const DEFAULT_FILTERS = {
+  search: "",
   shipType: [],
   isPublished: undefined,
   minPrice: undefined,

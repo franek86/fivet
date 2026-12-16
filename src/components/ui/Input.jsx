@@ -12,7 +12,8 @@ const StyledInput = styled.input`
   background-color: var(--color-white);
   padding: 1.35rem 1rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
   min-width: 100%;
 
   &::placeholder {

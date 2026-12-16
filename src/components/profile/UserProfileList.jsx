@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import styled from "styled-components";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { Link } from "react-router";
-import { BadgeCheck, CalendarClock, ChevronLeft, ChevronRight, Crown, Eye, Pencil, Trash2, UserRound } from "lucide-react";
+import { BadgeCheck, CalendarClock, Crown, Eye, Pencil, SlidersHorizontal, Trash2, UserRound, X } from "lucide-react";
 
-import Spinner from "../Spinner.jsx";
 import Modal from "../Modal.jsx";
 import ConfirmDialog from "../ConfirmDialog.jsx";
 import Button from "../ui/Button.jsx";
@@ -13,6 +12,9 @@ import Pagination from "../Pagination.jsx";
 import VerificationSelect from "./VerificationSelect.jsx";
 import Sort from "../ui/Sort.jsx";
 import FilterPanel from "../filter-panel/FilterPanel.jsx";
+import SearchBar from "../SearchBar.jsx";
+import TablePlaceholder from "../ui/TablePlaceholder.jsx";
+import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
 
 import { FilterLayout } from "../filter-panel/FilterPanel.styles.js";
 import { customFormatDate } from "../../utils/formatDate.js";
@@ -25,8 +27,17 @@ const DEFAULT_FILTERS = {
   plan: [],
   role: [],
   isActive: undefined,
+  search: "",
   sortBy: "createdAt",
   order: "desc",
+};
+
+const SORT = {
+  newest: { sortBy: "createdAt", order: "desc" },
+  oldest: { sortBy: "createdAt", order: "asc" },
+  nameAsc: { sortBy: "fullName", order: "asc" },
+  nameDesc: { sortBy: "fullName", order: "desc" },
+  lastLogin: { sortBy: "lastLogin", order: "desc" },
 };
 
 const planFilters = [
@@ -51,6 +62,7 @@ const sortOptions = [
 function UserProfileList() {
   const [openFilter, setOpenFilter] = useState(false);
   const { filters, toggleValue, setValue, reset, patch } = useSideFilters(DEFAULT_FILTERS);
+  const { sort, ...rest } = filters;
 
   //Filters
   const sections = useMemo(() => [
@@ -59,9 +71,8 @@ function UserProfileList() {
     { key: "isActive", title: "Online users", type: "checkbox", label: "Online" },
     { fromKey: "createdFrom", toKey: "createdTo", title: "Date", type: "dateRange" },
   ]);
-  const searchUsers = useSelector((state) => state.search.users);
 
-  const { data, isLoading } = useGetUserProfile({ ...filters, search: searchUsers });
+  const { data, isLoading, isFetching } = useGetUserProfile({ ...rest, ...SORT[sort] });
 
   const { mutate: updateVerification } = useUpdateUserProfileVerification();
   const { mutate } = useDeleteUserProfile();
@@ -74,22 +85,17 @@ function UserProfileList() {
     });
   };
 
-  //Sort controller
-  const currentSort = sortOptions.find((o) => o.sortBy === filters.sortBy && o.order === filters.order)?.value ?? "";
-
-  const handleSortChange = (value) => {
-    const opt = sortOptions.find((o) => o.value === value);
-    if (!opt) return;
-    patch({ sortBy: opt.sortBy, order: opt.order, page: 1 });
-  };
-
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <TablePlaceholder count={filters.limit} />;
 
   return (
     <Page>
       <Header>
-        <Pill onClick={() => setOpenFilter((o) => !o)}>Filters {openFilter ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</Pill>
-        <Sort items={sortOptions} value={currentSort} onChange={handleSortChange} />
+        <div className='header-row'>
+          <Pill onClick={() => setOpenFilter((o) => !o)}>Filters {openFilter ? <X size={16} /> : <SlidersHorizontal size={16} />}</Pill>
+          <SearchBar value={filters.search} onChange={(v) => setValue("search", v)} placeholder='Search users ...' />
+        </div>
+
+        <Sort items={sortOptions} value={filters.sort} onChange={(v) => setValue("sort", v)} />
       </Header>
 
       <FilterLayout $open={openFilter}>
@@ -101,107 +107,113 @@ function UserProfileList() {
           onSetValue={setValue}
           onReset={reset}
         />
+        {!isLoading && !isFetching && data?.users?.length === 0 ? (
+          <EmtpyFilterState title='No vessels match in your filters' onHandleReset={reset} />
+        ) : (
+          <>
+            <TableCard>
+              <Pill>{data?.users?.length} users</Pill>
+              <TableHeader>
+                <HeaderCell>User</HeaderCell>
+                <HeaderCell>Email</HeaderCell>
+                <HeaderCell>Created at</HeaderCell>
+                <HeaderCell>Status</HeaderCell>
+                <HeaderCell>Verification</HeaderCell>
+                <HeaderCell />
+              </TableHeader>
 
-        <TableCard>
-          <Pill>{data?.users?.length} users</Pill>
-          <TableHeader>
-            <HeaderCell>User</HeaderCell>
-            <HeaderCell>Email</HeaderCell>
-            <HeaderCell>Created at</HeaderCell>
-            <HeaderCell>Status</HeaderCell>
-            <HeaderCell>Verification</HeaderCell>
-            <HeaderCell />
-          </TableHeader>
+              <UserRows>
+                {data?.users?.map((user) => {
+                  return (
+                    <UserRow key={user.id}>
+                      <UserCell>
+                        <AvatarWrapper>
+                          {user.avatar ? <Avatar src={user.avatar} alt={user.fullName} /> : <UserRound />}
 
-          <UserRows>
-            {data?.users?.map((user) => {
-              return (
-                <UserRow key={user.id}>
-                  <UserCell>
-                    <AvatarWrapper>
-                      {user.avatar ? <Avatar src={user.avatar} alt={user.fullName} /> : <UserRound />}
+                          <StatusDot $online={user.online} />
+                        </AvatarWrapper>
 
-                      <StatusDot $online={user.online} />
-                    </AvatarWrapper>
+                        <UserInfo>
+                          <UserName>
+                            {user.fullName}
+                            {user?.subscription[0]?.plan === "PREMIUM" && <Crown size={22} fill='gold' />}
+                            {user?.subscription[0]?.plan === "STANDARD" && (
+                              <BadgeCheck size={24} color='var(--color-white)' fill='var(--color-success-600)' />
+                            )}
+                          </UserName>
+                        </UserInfo>
+                      </UserCell>
 
-                    <UserInfo>
-                      <UserName>
-                        {user.fullName}
-                        {user?.subscription[0]?.plan === "PREMIUM" && <Crown size={22} fill='gold' />}
-                        {user?.subscription[0]?.plan === "STANDARD" && (
-                          <BadgeCheck size={24} color='var(--color-white)' fill='var(--color-success-600)' />
-                        )}
-                      </UserName>
-                    </UserInfo>
-                  </UserCell>
+                      {/* Email */}
+                      <EmailCell>
+                        <UserEmail>{user.email}</UserEmail>
+                      </EmailCell>
 
-                  {/* Email */}
-                  <EmailCell>
-                    <UserEmail>{user.email}</UserEmail>
-                  </EmailCell>
+                      <CreatedCell>
+                        <CalendarClock size={14} />
+                        {customFormatDate(user.createdAt)}
+                      </CreatedCell>
 
-                  <CreatedCell>
-                    <CalendarClock size={14} />
-                    {customFormatDate(user.createdAt)}
-                  </CreatedCell>
+                      <StatusCell>
+                        <StatusBadge $online={user.online}>
+                          <StatusIndicator $online={user.online} />
+                          {user.online ? "Online" : "Offline"}
+                        </StatusBadge>
+                      </StatusCell>
 
-                  <StatusCell>
-                    <StatusBadge $online={user.online}>
-                      <StatusIndicator $online={user.online} />
-                      {user.online ? "Online" : "Offline"}
-                    </StatusBadge>
-                  </StatusCell>
+                      <VerificationCell>
+                        <VerificationSelect
+                          value={user.brokerProfile?.verificationStatus ?? user.ownerProfile?.verificationStatus ?? "PENDING"}
+                          onChange={(status) => handleVerificationChange(user.id, status)}
+                          //isLoading={updateVerification.isPending && updateVerification.variables?.userId === user.id}
+                        />
+                      </VerificationCell>
 
-                  <VerificationCell>
-                    <VerificationSelect
-                      value={user.brokerProfile?.verificationStatus ?? user.ownerProfile?.verificationStatus ?? "PENDING"}
-                      onChange={(status) => handleVerificationChange(user.id, status)}
-                      //isLoading={updateVerification.isPending && updateVerification.variables?.userId === user.id}
-                    />
-                  </VerificationCell>
+                      <Dropdown>
+                        <Button $variation='icon'>
+                          <Link to={`${user.id}`}>
+                            <ButtonInner>
+                              <Eye size={16} />
+                              <p>View</p>
+                            </ButtonInner>
+                          </Link>
+                        </Button>
+                        <Button $variation='icon'>
+                          <Link to={`edit/${user.id}`}>
+                            <ButtonInner>
+                              <Pencil size={16} />
+                              <p>Edit</p>
+                            </ButtonInner>
+                          </Link>
+                        </Button>
+                        <Button $variation='icon' onClick={() => dispatch(openModalByName(user.id))}>
+                          <Trash2 size={16} />
+                          <p>Delete</p>
+                        </Button>
+                      </Dropdown>
 
-                  <Dropdown>
-                    <Button $variation='icon'>
-                      <Link to={`${user.id}`}>
-                        <ButtonInner>
-                          <Eye size={16} />
-                          <p>View</p>
-                        </ButtonInner>
-                      </Link>
-                    </Button>
-                    <Button $variation='icon'>
-                      <Link to={`edit/${user.id}`}>
-                        <ButtonInner>
-                          <Pencil size={16} />
-                          <p>Edit</p>
-                        </ButtonInner>
-                      </Link>
-                    </Button>
-                    <Button $variation='icon' onClick={() => dispatch(openModalByName(user.id))}>
-                      <Trash2 size={16} />
-                      <p>Delete</p>
-                    </Button>
-                  </Dropdown>
+                      <Modal name={user.id} onClose={() => dispatch(closeModalByName())}>
+                        <ConfirmDialog
+                          itemName={user.fullName}
+                          onConfirm={() => mutate(user.id)}
+                          onCloseModal={() => dispatch(closeModalByName())}
+                        />
+                      </Modal>
+                    </UserRow>
+                  );
+                })}
+              </UserRows>
+            </TableCard>
 
-                  <Modal name={user.id} onClose={() => dispatch(closeModalByName())}>
-                    <ConfirmDialog
-                      itemName={user.fullName}
-                      onConfirm={() => mutate(user.id)}
-                      onCloseModal={() => dispatch(closeModalByName())}
-                    />
-                  </Modal>
-                </UserRow>
-              );
-            })}
-          </UserRows>
-        </TableCard>
-
-        <Pagination
-          count={data?.meta.total}
-          page={filters.page}
-          totalPages={data?.meta.totalPages}
-          onPageChange={(p) => setValue("page", p)}
-        />
+            <Pagination
+              count={data?.meta.total}
+              page={filters.page}
+              totalPages={data?.meta.totalPages}
+              onPageChange={(p) => setValue("page", p)}
+            />
+          </>
+        )}
+        ;
       </FilterLayout>
     </Page>
   );
@@ -225,6 +237,11 @@ const Header = styled.header`
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 2rem;
+
+  .header-row {
+    display: flex;
+    gap: 1rem;
+  }
 
   @media (max-width: 640px) {
     align-items: flex-start;

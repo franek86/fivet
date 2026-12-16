@@ -116,7 +116,7 @@ const BlogList = () => {
   ];
 
   if (isLoading) {
-    return <TablePlaceholder count={6} />;
+    return <TablePlaceholder count={filters.limit} />;
   }
 
   if (!isLoading && data?.blogs?.length === 0 && !hasFilters) {
@@ -171,7 +171,7 @@ const BlogList = () => {
             </FlexWrapper>
             <div>
               {isFetching ? (
-                <TablePlaceholder count={6} />
+                <TablePlaceholder count={filters.limit} />
               ) : (
                 <CustomTable columns={tableColumns} renderRow={renderRow} data={data?.blogs} />
               )}

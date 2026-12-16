@@ -51,7 +51,9 @@ const Select = styled.div`
 
   ${(props) => sizes[props.$size || ""]};
   ${(props) => variations[props.$variation || ""]};
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   cursor: pointer;
 `;
 

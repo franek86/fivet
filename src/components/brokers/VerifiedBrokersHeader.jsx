@@ -1,7 +1,8 @@
 import styled from "styled-components";
-import SearchVerifiedBrokers from "./SearchVerifiedBrokers.jsx";
 
-const VerifiedBrokersHeader = () => {
+import SearchBar from "../SearchBar.jsx";
+
+const VerifiedBrokersHeader = ({ filters, setValue }) => {
   return (
     <Header>
       <div>
@@ -9,7 +10,7 @@ const VerifiedBrokersHeader = () => {
         <Subtitle>Connect with verified brokers to help sell or manage your vessel.</Subtitle>
       </div>
 
-      <SearchVerifiedBrokers />
+      <SearchBar value={filters.search} onChange={(v) => setValue("search", v)} placeholder='Search brokers ...' />
     </Header>
   );
 };

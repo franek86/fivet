@@ -20,7 +20,7 @@ const GlobalStyles = styled.createGlobalStyle`
 
     --color-success-600: #16825d;
     --color-danger-600: #c53d4b;
-    --color-warning-600: #b7791f;
+    --color-warning-600: #deaf02;
 
     --color-bg: #f7f8fa;
 
@@ -36,9 +36,9 @@ const GlobalStyles = styled.createGlobalStyle`
     --backdrop-color: rgba(97, 92, 92, 0.7);
     --linear-gradient: linear-gradient(90deg, #e0e0e0 25%, #ffffff 50%, #f0f0f0 75%);
 
-    --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.03);
-    --shadow-md: 0px 1rem 2.8rem rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 2.4rem 3.2rem rgba(0, 0, 0, 0.12);
+    --shadow-sm: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 1rem 2.8rem rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 2.4rem 3.2rem rgba(0, 0, 0, 0.1);
 
     --image-grayscale: 0;
     --image-opacity: 100%;

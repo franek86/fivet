@@ -121,6 +121,7 @@ const UnreadBadge = styled.span`
 const Dropdown = styled.div`
   position: absolute;
   top: calc(100% + 10px);
+  right: 0;
   width: 390px;
   overflow: hidden;
   background: var(--color-white);
@@ -226,16 +227,6 @@ const NotificationDate = styled.span`
   flex-shrink: 0;
   color: var(--color-text-muted);
   font-size: 11px;
-`;
-const NotificationMessage = styled.p`
-  margin: 4px 0 0;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.45;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 `;
 
 const SeeMoreButton = styled(Link)`

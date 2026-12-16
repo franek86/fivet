@@ -21,6 +21,10 @@ const StyledDropdown = styled.div`
   top: ${({ $position }) => $position.y}px;
   ${(props) => (props.$alignRight ? "right: 0;" : "left: 0;")}
   width: max-content;
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem;
+  gap: 1rem;
   background-color: var(--color-white);
   border: 1px solid var(--color-grey-200);
   border-radius: var(--border-radius-lg);

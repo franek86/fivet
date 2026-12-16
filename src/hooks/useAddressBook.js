@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDispatch } from "react-redux";
 import {
   createAddressBoookContactApi,
@@ -8,9 +8,9 @@ import {
   fecthAddressBookApi,
   getSingleAddressBookApi,
 } from "../services/apiAddressBook.js";
+
 import { toast } from "react-toastify";
 import { closeModalByName } from "../slices/modalSlice.js";
-import { useDebounce } from "./useDebounce.js";
 
 export const useCreateAddressBook = () => {
   const dispatch = useDispatch();
@@ -31,17 +31,10 @@ export const useCreateAddressBook = () => {
 };
 
 export const useGetAddressBook = (params) => {
-  const debouncedSearch = useDebounce(params.search, 500);
-
-  const queryParams = {
-    ...params,
-    search: debouncedSearch,
-  };
-
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["address-book", queryParams],
-    queryFn: () => fecthAddressBookApi(queryParams),
-    placeholderData: (previousData) => previousData,
+    queryKey: ["address-book", params],
+    queryFn: () => fecthAddressBookApi(params),
+    placeholderData: keepPreviousData,
   });
 
   return { data, isLoading, isFetching };

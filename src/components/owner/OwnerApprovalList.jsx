@@ -2,10 +2,13 @@ import { useState } from "react";
 import styled from "styled-components";
 
 import VesselsCard from "../ui/VessselsCard.jsx";
-import Spinner from "../Spinner.jsx";
+import TablePlaceholder from "../ui/TablePlaceholder.jsx";
+import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
+import SearchBar from "../SearchBar.jsx";
 
 import { useShips } from "../../hooks/ships/useShips.js";
 import { DEFAULT_FILTERS } from "../../constants/index.js";
+import { useSideFilters } from "../../hooks/useSideFilters.js";
 
 const tabs = [
   { label: "All Vessels", value: "ALL" },
@@ -15,9 +18,13 @@ const tabs = [
 ];
 
 const OwnerApprovalList = () => {
-  const { ships, isLoading } = useShips(DEFAULT_FILTERS);
+  const { filters, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
+
+  const { data, isLoading } = useShips(filters);
 
   const [activeTab, setActiveTab] = useState("ALL");
+
+  const ships = data?.ships;
 
   const filteredVessels = ships?.filter((vessel) => {
     const matchesTab = activeTab === "ALL" || vessel.listingStatus === activeTab;
@@ -28,7 +35,12 @@ const OwnerApprovalList = () => {
   const liveCount = ships?.filter((vessel) => vessel.listingStatus === "VERIFIED").length;
 
   const pendingCount = ships?.filter((vessel) => vessel.listingStatus === "PENDING").length;
-  if (isLoading) return <Spinner />;
+
+  const hasFilters = filters.search.trim() !== "";
+
+  if (isLoading) return <TablePlaceholder count={filters.limit} />;
+
+  if (hasFilters) return <EmtpyFilterState title='No vessels match in your filters' onHandleReset={reset} />;
 
   return (
     <>
@@ -44,6 +56,8 @@ const OwnerApprovalList = () => {
             </Tab>
           ))}
         </Tabs>
+
+        <SearchBar value={filters.search} onChange={(v) => setValue("search", v)} placeholder='Search vessels ...' />
       </Toolbar>
 
       {filteredVessels?.length === 0 ? (

@@ -1,7 +1,8 @@
 import styled from "styled-components";
-import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { SlidersHorizontal, Trash2, X } from "lucide-react";
 import Sort from "../../ui/Sort.jsx";
 import Button from "../../ui/Button.jsx";
+import SearchBar from "../../SearchBar.jsx";
 
 // Sorting options
 export const sortOptions = [
@@ -13,7 +14,7 @@ export const sortOptions = [
   { value: "oldest", name: "Oldest", sortBy: "createdAt", order: "asc" },
 ];
 
-const ShipToolbar = ({ filters, selectedCount, openFilters, onOpenFilters, onDeleteSelected, patch }) => {
+const ShipToolbar = ({ filters, setValue, selectedCount, openFilters, onOpenFilters, onDeleteSelected, patch }) => {
   /* sort */
   const currentSort = sortOptions.find((o) => o.sortBy === filters.sortBy && o.order === filters.order)?.value ?? "";
 
@@ -27,22 +28,23 @@ const ShipToolbar = ({ filters, selectedCount, openFilters, onOpenFilters, onDel
       <ToolbarLeft>
         <FilterButton onClick={onOpenFilters}>
           <span>Filters</span>
-          {openFilters ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+          {openFilters ? <X size={16} /> : <SlidersHorizontal size={16} />}
         </FilterButton>
-
-        <Sort items={sortOptions} value={currentSort} onChange={handleSortChange} />
+        <SearchBar value={filters.search} onChange={(v) => setValue("search", v)} placeholder='Search vessels ...' />
       </ToolbarLeft>
 
-      {selectedCount > 0 && (
-        <ToolbarRight>
-          <SelectedCount>{selectedCount} selected</SelectedCount>
-
-          <Button $variation='danger' onClick={onDeleteSelected}>
-            <Trash2 size={15} />
-            Delete {selectedCount > 1 ? "items" : "item"}
-          </Button>
-        </ToolbarRight>
-      )}
+      <ToolbarRight>
+        <Sort items={sortOptions} value={currentSort} onChange={handleSortChange} />
+        {selectedCount > 0 && (
+          <>
+            <Button $variation='danger' onClick={onDeleteSelected}>
+              <Trash2 size={15} />
+              Delete {selectedCount > 1 ? "items" : "item"}
+            </Button>
+            <SelectedCount>{selectedCount} selected</SelectedCount>
+          </>
+        )}
+      </ToolbarRight>
     </Toolbar>
   );
 };
@@ -109,7 +111,6 @@ const FilterButton = styled.button`
 
 const SelectedCount = styled.span`
   font-size: 1.3rem;
-  font-weight: 600;
   color: var(--color-grey-600);
 
   @media (max-width: 600px) {

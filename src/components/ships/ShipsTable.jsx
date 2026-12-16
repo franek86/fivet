@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { Ship } from "lucide-react";
 
 import Pagination from "../Pagination.jsx";
@@ -20,9 +20,8 @@ import { useAllShipType } from "../../hooks/useShipType.js";
 import { useUser } from "../../hooks/useAuth.js";
 import { useSideFilters } from "../../hooks/useSideFilters.js";
 
-import { DEFAULT_FILTERS } from "../../constants/index.js";
-import { setClearSearch } from "../../slices/searchSlice.js";
 import FilterPanel from "../filter-panel/FilterPanel.jsx";
+import { DEFAULT_FILTERS } from "../../constants/index.js";
 
 function ShipsTable() {
   //fetch ships type
@@ -32,8 +31,8 @@ function ShipsTable() {
   const { data: bounds } = useShipMinMaxPrice();
 
   //Gloabal state search vessels
-  const dispatch = useDispatch();
   const { filters, toggleValue, setValue, reset, patch } = useSideFilters(DEFAULT_FILTERS);
+  const { sort, ...rest } = filters;
 
   //Filters
   const searchVessels = useSelector((state) => state.search.vessels);
@@ -91,7 +90,7 @@ function ShipsTable() {
   const { data: user } = useUser();
 
   //Fetch ships data using custom hook
-  const { data, isLoading, isFetching } = useShips({ ...filters, search: searchVessels });
+  const { data, isLoading, isFetching } = useShips({ ...rest });
   const ships = data?.ships;
 
   // Custom hook for selection and deletion
@@ -115,15 +114,9 @@ function ShipsTable() {
       filters.maxLengthOverall,
     ].some(has);
 
-  /* Reset filter to default */
-  const resetFilters = () => {
-    reset();
-    dispatch(setClearSearch("vessels"));
-  };
-
   // Loading, error, and empty states
   if (isLoading) {
-    return <TablePlaceholder count={6} />;
+    return <TablePlaceholder count={filters.limit} />;
   }
 
   if (!isLoading && !isFetching && ships?.length === 0 && !hasFilters) {
@@ -144,6 +137,7 @@ function ShipsTable() {
         filters={filters}
         selectedCount={selected.length}
         openFilters={openFilter}
+        setValue={setValue}
         onOpenFilters={() => setOpenFilter((o) => !o)}
         onDeleteSelected={handleDeleteSelected}
         patch={patch}
@@ -166,7 +160,7 @@ function ShipsTable() {
         />
 
         {!isLoading && !isFetching && ships?.length === 0 && hasFilters ? (
-          <EmtpyFilterState title='No vessels match in your filters' onHandleReset={resetFilters} />
+          <EmtpyFilterState title='No vessels match in your filters' onHandleReset={reset} />
         ) : (
           <ShipList ships={ships} selected={selected} user={user} onSelectAll={handleSelectAll} onSelect={handleCheckboxChange} />
         )}

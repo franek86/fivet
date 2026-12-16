@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import styled from "styled-components";
@@ -8,7 +6,6 @@ import { Anchor, MessageCircleMore } from "lucide-react";
 
 import { getVerifedBrokerLists } from "../../services/apiUsers.js";
 import { updateBrokerRequestToUser } from "../../services/apiBrokerAssignment.js";
-import { useDebounce } from "../../hooks/useDebounce.js";
 
 import TablePlaceholder from "../ui/TablePlaceholder.jsx";
 import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
@@ -18,7 +15,8 @@ import VerifiedBrokersHeader from "./VerifiedBrokersHeader.jsx";
 
 import { PAGE_SIZE } from "../../constants/index.js";
 import { useUser } from "../../hooks/useAuth.js";
-import { setClearSearch } from "../../slices/searchSlice.js";
+
+import { useSideFilters } from "../../hooks/useSideFilters.js";
 
 const getStatus = (status) => {
   switch (status) {
@@ -56,28 +54,26 @@ const getStatus = (status) => {
 const DEFAULT_FILTERS = {
   page: 1,
   limit: PAGE_SIZE,
+  search: "",
   sortBy: "createdAt",
   order: "desc",
 };
 
 const VerifiedBrokers = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const searchBrokers = useSelector((state) => state.search.verifiedBrokers);
-  const debouncedSearch = useDebounce(searchBrokers, 500);
 
   //Local state
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const { filters, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
 
   //Get current user(owner)
   const { data: owner } = useUser();
   const ownerId = owner?.id;
 
   //Get verified broker
-  const { data, isLoading } = useQuery({
-    queryKey: ["brokers", { ...filters, search: debouncedSearch }],
-    queryFn: () => getVerifedBrokerLists({ ...filters, search: debouncedSearch }),
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["brokers", { filters }],
+    queryFn: () => getVerifedBrokerLists({ ...filters }),
   });
 
   //Update broker request
@@ -125,21 +121,11 @@ const VerifiedBrokers = () => {
   };
 
   /* Current filters */
-  const hasFilters = Boolean(filters.search);
-
-  /* Reset filters */
-  const resetFilters = () => {
-    dispatch(setClearSearch("verifiedBrokers"));
-    setFilters(DEFAULT_FILTERS);
-  };
+  const hasFilters = filters.search.trim() !== "";
 
   if (isLoading) return <TablePlaceholder count={filters.limit} />;
 
-  if (!isLoading && data.owners?.length < 1) {
-    if (!hasFilters) {
-      return <EmtpyFilterState title='No verified brokers match in your filters' onHandleReset={resetFilters} />;
-    }
-
+  if (!isLoading && !isFetching && data.owners?.length === 0 && !hasFilters) {
     return (
       <EmptyState message='No verified brokers' icon={<Anchor />}>
         <p>Brokres must by verifed by admin.</p>
@@ -149,82 +135,83 @@ const VerifiedBrokers = () => {
 
   return (
     <div>
-      <VerifiedBrokersHeader />
-      <BrokerGrid>
-        {data?.brokers.map((broker) => {
-          const dataStatus = broker?.brokerRequestsSent?.[0]?.status;
+      <VerifiedBrokersHeader filters={filters} setValue={setValue} />
+      {hasFilters ? (
+        <EmtpyFilterState title='No verified brokers match in your filters' onHandleReset={reset} />
+      ) : (
+        <>
+          <BrokerGrid>
+            {data?.brokers.map((broker) => {
+              const dataStatus = broker?.brokerRequestsSent?.[0]?.status;
 
-          const status = getStatus(dataStatus);
+              const status = getStatus(dataStatus);
 
-          return (
-            <BrokerCard key={broker.id}>
-              <CardTop>
-                <Avatar src={broker.company?.logo} />
+              return (
+                <BrokerCard key={broker.id}>
+                  <CardTop>
+                    <Avatar src={broker.company?.logo} />
 
-                <VerifiedBadge>
-                  <CheckIcon>✓</CheckIcon>
-                  Verified
-                </VerifiedBadge>
-              </CardTop>
+                    <VerifiedBadge>
+                      <CheckIcon>✓</CheckIcon>
+                      Verified
+                    </VerifiedBadge>
+                  </CardTop>
 
-              <BrokerName>{broker.fullName}</BrokerName>
+                  <BrokerName>{broker.fullName}</BrokerName>
 
-              <Company>{broker.company?.name}</Company>
+                  <Company>{broker.company?.name}</Company>
 
-              <Location>
-                <LocationIcon>⌖</LocationIcon>
-                {broker.company?.country}
-              </Location>
+                  <Location>
+                    <LocationIcon>⌖</LocationIcon>
+                    {broker.company?.country}
+                  </Location>
 
-              <Divider />
+                  <Divider />
 
-              <CardBottom>
-                <Status $type={status.type}>
-                  <StatusDot $type={status.type} />
-                  {status.label}
-                </Status>
+                  <CardBottom>
+                    <Status $type={status.type}>
+                      <StatusDot $type={status.type} />
+                      {status.label}
+                    </Status>
 
-                {status.type === "default" && <ContactButton onClick={() => handleContact(broker)}>Contact Broker</ContactButton>}
-                {status.type === "rejected" && <ContactButton onClick={() => handleContact(broker)}>Contact Broker</ContactButton>}
+                    {status.type === "default" && <ContactButton onClick={() => handleContact(broker)}>Contact Broker</ContactButton>}
+                    {status.type === "rejected" && <ContactButton onClick={() => handleContact(broker)}>Contact Broker</ContactButton>}
 
-                {status.type === "pending" && (
-                  <div className='btn-group'>
-                    <PendingButton onClick={() => handleAcceptRequest(broker)}>
-                      {isPending ? "Accpeting..." : "Accept request"}
-                    </PendingButton>
-                    <RejectButton onClick={() => handleRejectRequest(broker)}>Reject</RejectButton>
-                  </div>
-                )}
+                    {status.type === "pending" && (
+                      <div className='btn-group'>
+                        <PendingButton onClick={() => handleAcceptRequest(broker)}>
+                          {isPending ? "Accpeting..." : "Accept request"}
+                        </PendingButton>
+                        <RejectButton onClick={() => handleRejectRequest(broker)}>Reject</RejectButton>
+                      </div>
+                    )}
 
-                {status.type === "accepted" && (
-                  <div className='btn-group'>
-                    <ChatButton onClick={() => handleContact(broker)}>
-                      <MessageCircleMore size={16} /> Chat
-                    </ChatButton>
-                    <ContactButton $secondary onClick={() => handleCancelRequest(broker)}>
-                      Delete
-                    </ContactButton>
-                  </div>
-                )}
+                    {status.type === "accepted" && (
+                      <div className='btn-group'>
+                        <ChatButton onClick={() => handleContact(broker)}>
+                          <MessageCircleMore size={16} /> Chat
+                        </ChatButton>
+                        <ContactButton $secondary onClick={() => handleCancelRequest(broker)}>
+                          Delete
+                        </ContactButton>
+                      </div>
+                    )}
 
-                {status.type === "cancelled" && <ContactButton onClick={() => handleContact(broker)}>Contact broker</ContactButton>}
-              </CardBottom>
-            </BrokerCard>
-          );
-        })}
-      </BrokerGrid>
-      <Pagination
-        count={data?.meta?.total}
-        page={data?.meta?.page}
-        limit={data?.meta?.limit}
-        totalPages={data?.meta?.totalPages}
-        onPageChange={(page) =>
-          setFilters((prev) => ({
-            ...prev,
-            page,
-          }))
-        }
-      />
+                    {status.type === "cancelled" && <ContactButton onClick={() => handleContact(broker)}>Contact broker</ContactButton>}
+                  </CardBottom>
+                </BrokerCard>
+              );
+            })}
+          </BrokerGrid>
+          <Pagination
+            count={data?.meta?.total}
+            page={filters.page}
+            limit={data?.meta?.limit}
+            totalPages={data?.meta?.totalPages}
+            onPageChange={(v) => setValue("page", v)}
+          />
+        </>
+      )}
     </div>
   );
 };

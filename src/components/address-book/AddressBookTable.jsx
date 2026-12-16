@@ -1,6 +1,3 @@
-import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-
 /**
  * Third-party libraries
  */
@@ -24,16 +21,22 @@ import TablePlaceholder from "../ui/TablePlaceholder.jsx";
 import EmptyState from "../EmptyState.jsx";
 import Button from "../ui/Button.jsx";
 import Checkbox from "../ui/Checkbox.jsx";
-
-import { setSearch } from "../../slices/searchSlice.js";
-import { PAGE_SIZE } from "../../constants/index.js";
 import Pagination from "../Pagination.jsx";
+import SearchBar from "../SearchBar.jsx";
 
+import { PAGE_SIZE } from "../../constants/index.js";
+import { useSideFilters } from "../../hooks/useSideFilters.js";
+
+//Const
 const DEFAULT_FILTERS = {
   page: 1,
   limit: PAGE_SIZE,
-  sortBy: "createdAt",
-  order: "desc",
+  search: "",
+  sort: "newest",
+};
+const SORT = {
+  newest: { sortBy: "createdAt", order: "desc" },
+  oldest: { sortBy: "createdAt", order: "asc" },
 };
 
 //Sort
@@ -43,55 +46,18 @@ const sortItems = [
 ];
 
 function AddressBookTable() {
-  const [page, setPage] = useState(1);
-  const dispatch = useDispatch();
-  const searchFilter = useSelector((state) => state.search.addressBook);
+  const { filters, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
+  const { sort, ...rest } = filters;
 
-  //Lolcal state
-  const [filterState, setFilterState] = useState(DEFAULT_FILTERS);
-
-  const { data, isLoading, isFetching } = useGetAddressBook({ ...filterState, search: searchFilter });
-  const { mutate } = useDeleteAddressBook();
-  const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data?.address, mutate);
+  const { data, isLoading, isFetching } = useGetAddressBook({ ...rest, ...SORT[sort] });
   const addresses = data?.address ?? [];
   const totalCount = data?.meta?.total ?? 0;
 
-  //Handle sort
-  const handleSortChange = (value) => {
-    let sortBy = "createdAt";
-    let order = "desc";
+  const { mutate } = useDeleteAddressBook();
 
-    switch (value) {
-      case "oldest":
-        sortBy = "createdAt";
-        order = "asc";
-        break;
+  const { selected, handleSelectAll, handleCheckboxChange, handleDeleteSelected } = useSelectDeleteItem(data?.address, mutate);
 
-      case "newest":
-      default:
-        sortBy = "createdAt";
-        order = "desc";
-    }
-
-    setFilterState((current) => ({
-      ...current,
-      sortBy,
-      order,
-      page: 1,
-    }));
-  };
-
-  //Current sort
-  const currentSort = filterState.order === "asc" ? "oldest" : "newest";
-
-  // Current filters
-  const hasFilters = Boolean(filterState.search?.trim());
-
-  // Reset filters
-  const resetFilters = () => {
-    setFilterState({ ...DEFAULT_FILTERS });
-    dispatch(setSearch({ key: "addressBook", value: "" }));
-  };
+  const hasFilters = filters.search.trim() !== "";
 
   const tableColumns = [
     {
@@ -111,7 +77,7 @@ function AddressBookTable() {
     { header: "Actions", accessor: "actions" },
   ];
 
-  if (isLoading) return <TablePlaceholder count={6} />;
+  if (isLoading) return <TablePlaceholder count={filters.limit} />;
 
   const renderRow = (item) => (
     <AddressBookColumn key={item.id} addressBook={item} selectedAddress={selected} onCheckboxChange={handleCheckboxChange} />
@@ -126,34 +92,38 @@ function AddressBookTable() {
       );
     }
 
-    if (!hasFilters) {
-      return <EmptyFilterState title='No address book match in your filters' onHandleReset={resetFilters} />;
+    if (hasFilters) {
+      return <EmptyFilterState title='No address book match in your filters' onHandleReset={reset} />;
     }
   }
   return (
     <>
       <Header>
-        <Sort items={sortItems} value={currentSort} onChange={handleSortChange} />
+        <SearchBar value={filters.search} onChange={(v) => setValue("search", v)} placeholder='Search address book...' />
+
+        <div className='header-row'>
+          <Sort items={sortItems} value={filters.sort} onChange={(v) => setValue("sort", v)} />
+          {selected.length > 0 && (
+            <div>
+              <Button $variation='danger' onClick={handleDeleteSelected}>
+                <Trash2 size={14} />
+                <div>
+                  Delete {selected.length} item
+                  {selected.length > 1 ? "s" : ""}
+                </div>
+              </Button>
+            </div>
+          )}
+        </div>
       </Header>
       <Container>
-        {selected.length > 0 && (
-          <div>
-            <Button $variation='danger' onClick={handleDeleteSelected}>
-              <Trash2 size={14} />
-              <div>
-                Delete {selected.length} item
-                {selected.length > 1 ? "s" : ""}
-              </div>
-            </Button>
-          </div>
-        )}
         {isFetching ? (
-          <TablePlaceholder count={totalCount} />
+          <TablePlaceholder count={filters.limit} />
         ) : (
           <CustomTable columns={tableColumns} renderRow={renderRow} data={addresses} />
         )}
 
-        <Pagination count={data?.meta.total} totalPages={data?.meta.totalPages} page={page} onChange={setPage} />
+        <Pagination count={data?.meta.total} totalPages={data?.meta.totalPages} page={filters.page} onChange={(p) => setValue("page", p)} />
       </Container>
     </>
   );
@@ -165,9 +135,15 @@ const Container = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: start;
-  margin-top: 2.8rem;
+  margin-top: 1rem;
 `;
 
 const Header = styled.header`
   display: flex;
+  justify-content: space-between;
+
+  .header-row {
+    display: flex;
+    gap: 1rem;
+  }
 `;

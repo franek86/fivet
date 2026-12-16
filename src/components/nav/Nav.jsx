@@ -17,6 +17,8 @@ const StyledNav = styled.nav`
 function Nav() {
   const { data: user } = useUser();
 
+  const userPlan = user?.subscription.plan;
+
   const navLinks = getNavigationForRole(user.role);
 
   const { data: chatData } = useQuery({
@@ -34,7 +36,7 @@ function Nav() {
   return (
     <StyledNav>
       {navLinks.map((item) => {
-        return <NavItem key={item.label} item={item} badge={item.badge ? badgeValues[item.badge] : undefined} />;
+        return <NavItem key={item.label} item={item} badge={item.badge ? badgeValues[item.badge] : undefined} plan={userPlan} />;
       })}
     </StyledNav>
   );

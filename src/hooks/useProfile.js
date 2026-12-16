@@ -1,9 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteUserProfileApi, updateProfileApi } from "../services/apiProfile.js";
 
 import { toast } from "react-toastify";
 import { getUserApi, updateUserProfileVerification } from "../services/apiUsers.js";
-import { useDebounce } from "./useDebounce.js";
 
 export const useUpdateProfile = (user) => {
   const queryClient = useQueryClient();
@@ -21,21 +20,14 @@ export const useUpdateProfile = (user) => {
   return { mutate, isPending };
 };
 
-export const useGetUserProfile = (filters) => {
-  const debouncedSearch = useDebounce(filters.search, 500);
-
-  const params = {
-    ...filters,
-    search: debouncedSearch,
-  };
-
-  const { data, isLoading } = useQuery({
+export const useGetUserProfile = (params) => {
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: ["all-users", params],
     queryFn: () => getUserApi(params),
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 
-  return { data, isLoading };
+  return { data, isLoading, isFetching };
 };
 
 export const useDeleteUserProfile = () => {

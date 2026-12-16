@@ -2,11 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { NavLink } from "react-router";
 import styled from "styled-components";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Crown } from "lucide-react";
 
 import { closeNav } from "../../slices/uiSlice.js";
 
-const NavItem = ({ item, badge }) => {
+const planAccess = {
+  STARTER: 0,
+  STANDARD: 1,
+  PREMIUM: 2,
+};
+
+const hasAccess = (userPlan, requiredPlan) => {
+  if (!requiredPlan) return true;
+
+  return planAccess[userPlan] >= planAccess[requiredPlan];
+};
+
+const NavItem = ({ item, badge, plan }) => {
   const [menuPos, setMenuPos] = useState({ top: 0 });
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
@@ -15,6 +27,10 @@ const NavItem = ({ item, badge }) => {
   const dispatch = useDispatch();
 
   const hasChildren = !!item.children;
+
+  const locked = !hasAccess(plan, item.requiredPlan);
+
+  console.log(locked);
 
   const handleOpenDropdownFloat = () => {
     const rect = menuRef.current.getBoundingClientRect();
@@ -80,6 +96,11 @@ const NavItem = ({ item, badge }) => {
       <NavContent>
         {item.label}
         {badge > 0 && <NavBadge>{badge > 99 ? "99+" : badge}</NavBadge>}
+        {locked && (
+          <PremiumIcon>
+            <Crown size={22} fill='gold' />
+          </PremiumIcon>
+        )}
       </NavContent>
     </NavList>
   );
@@ -95,7 +116,8 @@ const NavContent = styled.div`
     display: none;
   }
   @media screen and (min-width: 1024px) {
-    display: block;
+    display: flex;
+    gap: 0.8rem;
   }
 `;
 
@@ -207,4 +229,12 @@ const NavBadge = styled.span`
   border-radius: 50%;
   background-color: var(--color-danger-600);
   color: var(--color-white);
+`;
+
+const PremiumIcon = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  flex-shrink: 0;
 `;

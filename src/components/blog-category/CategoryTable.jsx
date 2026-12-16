@@ -91,7 +91,7 @@ function CategoryTable() {
         )}
       </Header>
       {isFetching ? (
-        <TablePlaceholder count={data.length} />
+        <TablePlaceholder count={12} />
       ) : (
         <>
           <CustomTable columns={tableColumns} renderRow={renderRow} data={data} />

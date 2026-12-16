@@ -255,7 +255,7 @@ const CustomBigCalendar = () => {
     );
   };
 
-  if (isLoading) return <TablePlaceholder count={6} />;
+  if (isLoading) return <TablePlaceholder count={12} />;
 
   return (
     <>

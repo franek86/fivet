@@ -1,6 +1,31 @@
+import { useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
 import styled from "styled-components";
 
 import { Search } from "lucide-react";
+
+function SearchBar({ value, onChange, placeholder = "Search ..." }) {
+  const [text, setText] = useState(value);
+  const debounced = useDebouncedCallback(onChange, 400);
+
+  return (
+    <SearchWrap>
+      <SearchInput
+        type='text'
+        name='search'
+        placeholder={placeholder}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          debounced(e.target.value);
+        }}
+      />
+      <SearchIcon />
+    </SearchWrap>
+  );
+}
+
+export default SearchBar;
 
 const SearchWrap = styled.div`
   background-color: var(--color-white);
@@ -26,21 +51,16 @@ const SearchIcon = styled(Search)`
 `;
 
 const SearchInput = styled.input`
-  padding: 10px 12px;
-  font-size: 1.2rem;
-  border: none;
-  width: 100%;
-  background-color: transparent;
+  background-color: var(--color-white);
+  min-width: 100%;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--color-bg);
   border-radius: var(--border-radius-sm);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 500;
+
+  &::placeholder {
+    color: var(--color-text);
+  }
 `;
-
-function SearchBar({ value, onChange, placeholder = "Search ..." }) {
-  return (
-    <SearchWrap>
-      <SearchInput type='text' name='search' placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
-      <SearchIcon />
-    </SearchWrap>
-  );
-}
-
-export default SearchBar;

@@ -1,12 +1,7 @@
 import styled from "styled-components";
 import SearchBar from "../SearchBar.jsx";
-import { useDispatch, useSelector } from "react-redux";
-import { setOwnersSearch } from "../../slices/searchSlice.js";
 
-const OwnerListHeader = ({ data }) => {
-  const dispatch = useDispatch();
-  const search = useSelector((state) => state.search.owners);
-
+const OwnerListHeader = ({ filters, setValue, data }) => {
   return (
     <Header>
       <div>
@@ -16,7 +11,7 @@ const OwnerListHeader = ({ data }) => {
         </div>
         <Count>{data.owners?.length} owners</Count>
       </div>
-      <SearchBar value={search} onChange={(value) => dispatch(setOwnersSearch(value))} placeholder='Owner search ...' />
+      <SearchBar value={filters.search} onChange={(v) => setValue("search", v)} placeholder='Owner search ...' />
     </Header>
   );
 };

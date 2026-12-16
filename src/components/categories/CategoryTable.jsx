@@ -25,12 +25,13 @@ import CategoryColumn from "./CategoryColumn.jsx";
 import Button from "../ui/Button.jsx";
 import EmptyState from "../EmptyState.jsx";
 import Checkbox from "../ui/Checkbox.jsx";
+import { PAGE_SIZE } from "../../constants/index.js";
 
 function CategoryTable() {
   const DEFAULT_FILTERS = {
     search: "",
     page: 1,
-    limit: 12,
+    limit: PAGE_SIZE,
     sortBy: "createdAt",
     order: "desc",
   };
@@ -140,7 +141,7 @@ function CategoryTable() {
         )}
       </Header>
       {isFetching ? (
-        <TablePlaceholder count={6} />
+        <TablePlaceholder count={filters.limit} />
       ) : (
         <Container>
           <CustomTable columns={tableColumns} renderRow={renderRow} data={categories} />

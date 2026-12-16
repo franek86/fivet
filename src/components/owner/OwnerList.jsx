@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+
 import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import styled from "styled-components";
@@ -12,35 +12,31 @@ import Pagination from "../Pagination.jsx";
 import TablePlaceholder from "../ui/TablePlaceholder.jsx";
 import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
 
-import { useDebounce } from "../../hooks/useDebounce.js";
-import { setClearSearch } from "../../slices/searchSlice.js";
 import { getOwnerLists } from "../../services/apiUsers.js";
 import { sendRequestToOwner } from "../../services/apiBrokerAssignment.js";
 
 import { PAGE_SIZE } from "../../constants/index.js";
+import { useSideFilters } from "../../hooks/useSideFilters.js";
 
 const DEFAULT_FILTERS = {
   page: 1,
   limit: PAGE_SIZE,
-  sortBy: "createdAt",
-  order: "desc",
+  search: "",
 };
 
 const OwnerList = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const dispatch = useDispatch();
-  const searchOwners = useSelector((state) => state.search.owners);
-  const debouncedSearch = useDebounce(searchOwners, 500);
 
   //Local state
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const { filters, setValue, reset } = useSideFilters(DEFAULT_FILTERS);
+
   const [loadingOwnerId, setLoadingOwnerId] = useState(null);
 
   /* get all owners */
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["owners", { ...filters, search: debouncedSearch }],
-    queryFn: () => getOwnerLists({ ...filters, search: debouncedSearch }),
+    queryKey: ["owners", { filters }],
+    queryFn: () => getOwnerLists({ ...filters }),
   });
 
   const sendRequestMutation = useMutation({
@@ -68,17 +64,11 @@ const OwnerList = () => {
   };
 
   /* Current filters */
-  const hasFilters = Boolean(debouncedSearch);
+  const hasFilters = filters.search.trim() !== "";
 
-  /* Reset filters */
-  const resetFilters = () => {
-    dispatch(setClearSearch("owners"));
-    setFilters(DEFAULT_FILTERS);
-  };
+  if (isLoading) return <TablePlaceholder count={filters.limit} />;
 
-  if (isLoading) return <TablePlaceholder count={6} />;
-
-  if (!isLoading && data.owners?.length === 0 && !hasFilters) {
+  if (!isLoading && !isFetching && data.owners?.length === 0 && !hasFilters) {
     return (
       <EmptyState message='No verified owner' icon={<Anchor />}>
         <p>Owners must by verifed by admin.</p>
@@ -88,11 +78,11 @@ const OwnerList = () => {
 
   return (
     <Container>
-      {!isLoading && !isFetching && data?.owner?.length === 0 && hasFilters ? (
-        <EmtpyFilterState title='No owners match in your filters' onHandleReset={resetFilters} />
+      <OwnerListHeader filters={filters} setValue={setValue} data={data} />
+      {hasFilters ? (
+        <EmtpyFilterState title='No owners match in your filters' onHandleReset={reset} />
       ) : (
         <>
-          <OwnerListHeader data={data} />
           <OwnerListWrapper>
             {data.owners.map((owner) => {
               const status = getStatus(owner);
@@ -189,15 +179,10 @@ const OwnerList = () => {
           </OwnerListWrapper>
           <Pagination
             count={data?.meta?.total}
-            page={data?.meta?.page}
+            page={filters.page}
             limit={data?.meta?.limit}
             totalPages={data?.meta?.totalPages}
-            onPageChange={(page) =>
-              setFilters((prev) => ({
-                ...prev,
-                page,
-              }))
-            }
+            onPageChange={(v) => setValue("page", v)}
           />
         </>
       )}

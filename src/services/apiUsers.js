@@ -60,13 +60,8 @@ export const getVerifedBrokerLists = async (filters) => {
     order: filters.order,
   };
 
-  try {
-    const res = await apiClient.get("/users/verified-brokers", { params });
-    return res.data;
-  } catch (error) {
-    const message = error.response?.data?.message || error.message || "Something went wrong";
-    throw new Error(message);
-  }
+  const { data } = await apiClient.get("/users/verified-brokers", { params });
+  return data;
 };
 
 /* Verify profile */

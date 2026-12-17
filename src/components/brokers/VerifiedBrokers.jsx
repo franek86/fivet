@@ -12,6 +12,7 @@ import EmtpyFilterState from "../ui/EmtpyFilterState.jsx";
 import EmptyState from "../EmptyState.jsx";
 import Pagination from "../Pagination.jsx";
 import VerifiedBrokersHeader from "./VerifiedBrokersHeader.jsx";
+import UpgradeBanner from "../UpgradeBanner.jsx";
 
 import { PAGE_SIZE } from "../../constants/index.js";
 import { useUser } from "../../hooks/useAuth.js";
@@ -71,10 +72,15 @@ const VerifiedBrokers = () => {
   const ownerId = owner?.id;
 
   //Get verified broker
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ["brokers", { filters }],
     queryFn: () => getVerifedBrokerLists({ ...filters }),
+    retry: (count, err) => err?.response?.data?.code !== "PLAN_UPGRADE_REQUIRED" && count < 2,
   });
+
+  console.log(data);
+
+  const needsUpgrade = error?.response?.data?.code === "PLAN_UPGRADE_REQUIRED";
 
   //Update broker request
   const { mutate, isPending } = useMutation({
@@ -123,9 +129,22 @@ const VerifiedBrokers = () => {
   /* Current filters */
   const hasFilters = filters.search.trim() !== "";
 
+  if (needsUpgrade) {
+    return (
+      <>
+        <VerifiedBrokersHeader filters={filters} setValue={setValue} disabled />
+        <UpgradeBanner
+          title='Find verified brokers'
+          description='Connect with verified brokers who can list and sell your vessels.'
+          features={["Browse all verified brokers", "Accept connection requests", "Chat directly with your broker"]}
+        />
+      </>
+    );
+  }
+
   if (isLoading) return <TablePlaceholder count={filters.limit} />;
 
-  if (!isLoading && !isFetching && data.owners?.length === 0 && !hasFilters) {
+  if (!isLoading && !isFetching && data?.brokers?.length === 0 && !hasFilters) {
     return (
       <EmptyState message='No verified brokers' icon={<Anchor />}>
         <p>Brokres must by verifed by admin.</p>

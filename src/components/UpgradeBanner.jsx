@@ -1,6 +1,8 @@
-import { Lock, Sparkles, ArrowRight } from "lucide-react";
+import { Lock, Sparkles, ArrowRight, Check } from "lucide-react";
 import { Link } from "react-router";
 import styled from "styled-components";
+
+import Button from "./ui/Button.jsx";
 
 function UpgradeBanner({
   variant = "card",
@@ -20,9 +22,11 @@ function UpgradeBanner({
             {description && ` ${description}`}
           </span>
         </div>
-        <CTA to={to}>
-          {cta} <ArrowRight size={16} />
-        </CTA>
+        <Link to={to}>
+          <Button>
+            {cta} <ArrowRight size={16} />
+          </Button>
+        </Link>
       </Banner>
     );
   }
@@ -37,13 +41,18 @@ function UpgradeBanner({
       {features.length > 0 && (
         <Features>
           {features.map((f) => (
-            <li key={f}>✓ {f}</li>
+            <li key={f}>
+              <Check size={14} /> {f}
+            </li>
           ))}
         </Features>
       )}
-      <CTA to={to}>
-        {cta} <ArrowRight size={16} />
-      </CTA>
+
+      <Link to={to}>
+        <Button>
+          {cta} <ArrowRight size={16} />
+        </Button>
+      </Link>
     </Card>
   );
 }
@@ -59,7 +68,7 @@ const Card = styled.div`
   padding: 3rem 2rem;
   border: 1px dashed var(--color-border);
   border-radius: var(--border-radius-lg);
-  background: var(--color-bg);
+  background: var(--color-white);
 `;
 
 const Banner = styled.div`
@@ -104,17 +113,4 @@ const Features = styled.ul`
   gap: 0.4rem;
   text-align: left;
   color: var(--color-text);
-`;
-
-const CTA = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.65rem 1.2rem;
-  border-radius: var(--border-radius-md);
-  background: var(--color-accent);
-  color: var(--color-white);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
 `;

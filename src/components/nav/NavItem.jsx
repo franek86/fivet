@@ -30,8 +30,6 @@ const NavItem = ({ item, badge, plan }) => {
 
   const locked = !hasAccess(plan, item.requiredPlan);
 
-  console.log(locked);
-
   const handleOpenDropdownFloat = () => {
     const rect = menuRef.current.getBoundingClientRect();
     setMenuPos({

@@ -54,7 +54,7 @@ function Pagination({ count, totalPages, page, onPageChange }) {
           return <span key={index}>...</span>;
         }
         return (
-          <StyledNumber $active={p === page} onClick={() => onPageChange(p)}>
+          <StyledNumber key={p} $active={p === page} onClick={() => onPageChange(p)}>
             {p}
           </StyledNumber>
         );
@@ -109,12 +109,5 @@ const StyledNumber = styled.button`
 
   &:hover {
     background-color: var(--color-accent-600);
-  }
-`;
-
-const P = styled.p`
-  font-size: 1.25rem;
-  & span {
-    font-weight: 600;
   }
 `;

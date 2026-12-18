@@ -7,68 +7,32 @@ import StatisticCard from "../components/ui/StatisticCard.jsx";
 import TablePlaceholder from "../components/ui/TablePlaceholder.jsx";
 
 import { useUserDashboardData } from "../hooks/useDashboardStatistic.js";
+import OverviewCards from "../features/dashboard/components/OverviewCards.jsx";
+import MostViewedBoatsCard from "../features/dashboard/components/MostViewedBoatsCard.jsx";
+import SubscriptionUsageCard from "../features/dashboard/components/SubscriptionUsageCard.jsx";
+import { useUser } from "../hooks/useAuth.js";
 
 function UserDashboard() {
-  const { data, isLoading } = useUserDashboardData();
+  const user = useUser();
+  const { data, isLoading, isError, refetch } = useUserDashboardData();
+  const state = { isLoading, isError, onRetry: refetch };
 
   if (isLoading) {
     return <TablePlaceholder count={3} />;
   }
 
   return (
-    <>
-      <Title tag='h1'>Dashboard</Title>
-
-      <StatisticBoxWrap>
-        <StatisticCard
-          icon={<Ship />}
-          text='Total ships'
-          data={data?.totalShips}
-          trend={data?.userShipsTrend?.trend}
-          trendChange={data?.userShipsTrend?.change}
-        />
-        <StatisticCard
-          icon={<CheckCheck />}
-          text='Published ships'
-          data={data?.totalPublishedShips}
-          trend={data?.userPublishedTrend?.trend}
-          trendChange={data?.userPublishedTrend?.change}
-        />
-        <StatisticCard
-          icon={<CalendarDays />}
-          text='Events'
-          data={data?.totalEvents}
-          trend={data?.eventsTrend?.trend}
-          trendChange={data?.eventsTrend?.change}
-        />
-      </StatisticBoxWrap>
-      <TwoColumnsRole>
-        <TopShips data={data} isLoading={isLoading} />
-      </TwoColumnsRole>
-    </>
+    <Wrap>
+      <OverviewCards boats={data?.boatStatistics} inquiries={data?.inquiryStatistics} {...state} />
+      <MostViewedBoatsCard boats={data?.mostViewedBoats} role={user?.role} {...state} />
+      <SubscriptionUsageCard usage={data?.subscriptionUsage} {...state} />
+    </Wrap>
   );
 }
 
 export default UserDashboard;
 
-const StatisticBoxWrap = styled.section`
+const Wrap = styled.section`
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
   gap: 2rem;
-  margin-top: 2.8rem;
-
-  @media screen and (min-width: 640px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-`;
-
-const TwoColumnsRole = styled.section`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  margin: 2rem 0;
-
-  @media screen and (min-width: 1200px) {
-    grid-template-columns: "1fr";
-  }
 `;

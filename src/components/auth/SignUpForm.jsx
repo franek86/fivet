@@ -31,9 +31,16 @@ import Title from "../ui/Title.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
 import RolesSection from "./RolesSection.jsx";
 
+const PAID_PLANS = ["STANDARD", "PREMIUM"];
+
+const normalizePlan = (plan) => {
+  const value = String(plan ?? "").trim().toUpperCase();
+  return !value || value === "STARTER" ? "FREE" : value;
+};
+
 function SignUpForm() {
   const [searchParams] = useSearchParams();
-  const plan = searchParams.get("plan");
+  const plan = normalizePlan(searchParams.get("plan"));
 
   const [showPassword, setShowPassword] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
@@ -85,7 +92,11 @@ function SignUpForm() {
     mutationFn: verifyOtpApi,
     onSuccess: () => {
       toast.success("OTP verified successfully");
-      navigate(`/checkout?plan=${plan}`);
+      if (PAID_PLANS.includes(plan)) {
+        navigate(`/checkout?plan=${plan}`);
+      } else {
+        navigate("/", { replace: true });
+      }
     },
     onError: (error) => {
       const message = error.response?.data?.message || "OTP failed. Please try again.";
@@ -122,7 +133,8 @@ function SignUpForm() {
   };
 
   const onHandleVerifyOtp = () => {
-    const { repeatPassword, ...safeUserData } = userData;
+    const safeUserData = { ...userData };
+    delete safeUserData.repeatPassword;
     verifyOtpMutation({ data: safeUserData, subscription: plan, otp });
   };
 

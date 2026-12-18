@@ -7,12 +7,12 @@ import TopShips from "../../components/dashboard/TopShips.jsx";
 import Earnings from "../../components/dashboard/Earnings.jsx";
 import DashboardWelcome from "../../components/dashboard/DashboardWelcome.jsx";
 import LastBlogs from "../../components/dashboard/LastBlogs.jsx";
+import RecentSubscribers from "../../components/dashboard/RecentSubscribers.jsx";
 
 const MapChart = lazy(() => import("../../components/dashboard/MapChart.jsx"));
 
 import { useAdminDashboardData } from "../../hooks/useDashboardStatistic.js";
 import { useUser } from "../../hooks/useAuth.js";
-import RecentSubscribers from "../../components/dashboard/RecentSubscribers.jsx";
 
 function AdminDashboard() {
   const { data: statistics, isLoading: isStatisticLoading } = useAdminDashboardData();
@@ -20,28 +20,24 @@ function AdminDashboard() {
 
   return (
     <>
-      <>
-        <DashboardWelcome user={user} />
-      </>
+      <DashboardWelcome user={user} />
 
-      <>
-        <StatisticBox data={statistics?.totals} isLoading={isStatisticLoading} />
+      <StatisticBox data={statistics?.totals} isLoading={isStatisticLoading} />
 
-        <TwoColumnGrid>
-          <Earnings />
-        </TwoColumnGrid>
+      <TwoColumnGrid>
+        <Earnings />
+      </TwoColumnGrid>
 
-        <ThreeColumnGrid>
-          <TopShips data={statistics?.popularShips} isLoading={isStatisticLoading} />
-          <LastBlogs data={statistics?.recentBlogs} isLoading={isStatisticLoading} />
-          <LastUsers data={statistics?.recentUsers} isLoading={isStatisticLoading} />
-          <RecentSubscribers data={statistics?.recentSubscribers} isLoading={isStatisticLoading} />
-        </ThreeColumnGrid>
+      <ThreeColumnGrid>
+        <TopShips data={statistics?.popularShips} isLoading={isStatisticLoading} />
+        <LastBlogs data={statistics?.recentBlogs} isLoading={isStatisticLoading} />
+        <LastUsers data={statistics?.recentUsers} isLoading={isStatisticLoading} />
+        <RecentSubscribers data={statistics?.recentSubscribers} isLoading={isStatisticLoading} />
+      </ThreeColumnGrid>
 
-        <Suspense fallback={<div></div>}>
-          <MapChart />
-        </Suspense>
-      </>
+      <Suspense fallback={<div></div>}>
+        <MapChart />
+      </Suspense>
     </>
   );
 }

@@ -60,8 +60,8 @@ Get user dashboard statistic
 */
 export const getUserDashboardStatistic = async () => {
   try {
-    const res = await apiClient.get("/dashboard/user-statistic");
-    return res.data;
+    const { data } = await apiClient.get("statistics/dashboard");
+    return data.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message || "Something went wrong";
     throw new Error(message);

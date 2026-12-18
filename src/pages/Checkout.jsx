@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { useSearchParams } from "react-router";
+import { useEffect } from "react";
+import { Navigate, useSearchParams } from "react-router";
 import styled from "styled-components";
 import { ShieldCheck } from "lucide-react";
 
@@ -8,9 +8,16 @@ import { stripeSubscribeApi } from "../services/apiStripe.js";
 
 import Title from "../components/ui/Title.jsx";
 
+const PAID_PLANS = ["STANDARD", "PREMIUM"];
+
+const normalizePlan = (plan) => {
+  const value = String(plan ?? "").trim().toUpperCase();
+  return !value || value === "STARTER" ? "FREE" : value;
+};
+
 function Checkout() {
   const [searchParams] = useSearchParams();
-  const plan = searchParams.get("plan");
+  const plan = normalizePlan(searchParams.get("plan"));
 
   const { mutate, isPending, isError } = useMutation({
     mutationFn: stripeSubscribeApi,
@@ -20,8 +27,10 @@ function Checkout() {
   });
 
   useEffect(() => {
-    if (plan) mutate(plan);
-  }, [plan]);
+    if (PAID_PLANS.includes(plan)) mutate(plan);
+  }, [plan, mutate]);
+
+  if (!PAID_PLANS.includes(plan)) return <Navigate to='/' replace />;
 
   if (isPending) {
     return (
@@ -40,7 +49,7 @@ function Checkout() {
       <Container>
         <Title tag='h1'>Something went wrong</Title>
         <Content>
-          <p>We couldn't start your checkout.</p>
+          <p>We couldn&apos;t start your checkout.</p>
           <div>Try again</div>
         </Content>
       </Container>

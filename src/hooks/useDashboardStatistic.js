@@ -41,9 +41,9 @@ export const useAdminRevenueData = (period) => {
 };
 
 export const useUserDashboardData = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["user-statistic"],
     queryFn: getUserDashboardStatistic,
   });
-  return { data, isLoading };
+  return { data, isLoading, isError, refetch };
 };

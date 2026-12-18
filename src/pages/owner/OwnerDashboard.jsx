@@ -2,7 +2,7 @@ import { useUser } from "../../hooks/useAuth.js";
 
 import VerificationBannerStatus from "../VerificationBannerStatus.jsx";
 import DashboardWelcome from "../../components/dashboard/DashboardWelcome.jsx";
-import OwnerDahsboardStatistic from "../../components/dashboard/owner/OwnerDahsboardStatistic.jsx";
+import UserDashboard from "../UserDashboard.jsx";
 
 const OwnerDashboard = () => {
   const { data: user } = useUser();
@@ -11,7 +11,8 @@ const OwnerDashboard = () => {
     <>
       <VerificationBannerStatus status={status} />
       <DashboardWelcome user={user} />
-      <OwnerDahsboardStatistic />
+
+      <UserDashboard />
     </>
   );
 };
